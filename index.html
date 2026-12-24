@@ -50,7 +50,7 @@ function sorted(){return [...data.smokes].sort((a,b)=>a.ts-b.ts)}
 function gaps(a){return a.slice(1).map((x,i)=>(x.ts-a[i].ts)/60000).filter(x=>x>=0)}
 function intradayGaps(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));return Object.values(groups).flatMap(day=>day.slice(1).map((x,i)=>(x.ts-day[i].ts)/60000).filter(v=>v>=0))}
 function dailyWindows(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));return Object.values(groups).filter(day=>day.length>1).map(day=>(day[day.length-1].ts-day[0].ts)/60000)}
-function avgFirstClock(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));let mins=Object.values(groups).map(day=>{let d=new Date(day[0].ts);return d.getHours()*60+d.getMinutes()});if(!mins.length)return null;return mins.reduce((s,v)=>s+v,0)/mins.length}
+function avgFirstClock(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));let mins=Object.values(groups).map(day=>{let d=new Date(day[0].ts);return d.getHours()*60+d.getMinutes()}).sort((x,y)=>x-y);if(!mins.length)return null;let mid=Math.floor(mins.length/2);return mins.length%2?mins[mid]:(mins[mid-1]+mins[mid])/2}
 function clockText(m){if(m==null)return '—';let n=Math.round(m);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function avg(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
 function gapText(m){if(m==null)return '—';let h=Math.floor(m/60),r=Math.round(m%60);return h?h+'h '+r+'m':r+' min'}
