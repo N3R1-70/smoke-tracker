@@ -133,7 +133,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
   <div class="block"><h2>Backup</h2><p class="soft" id="backupInfo"></p>
     <div class="btns"><button class="btn main" id="exportJson">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><button class="btn" id="exportCsv">Esporta CSV</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div>
   <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono. Se cancelli i dati di Chrome li perdi: il backup è l’unica copia.</p>
-    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3</p></div>
+    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3.1</p></div>
 </section>
 </main>
 <nav aria-label="Sezioni"><div><button data-page="oggi">Oggi</button><button data-page="statistiche">Statistiche</button><button data-page="scorte">Scorte</button><button data-page="dati">Dati</button></div></nav>
@@ -146,6 +146,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
   <div class="btns"><button class="btn main">Salva</button><button class="btn" type="button" data-close>Chiudi</button><button class="btn bad" type="button" id="delSmoke">Elimina</button></div></form></dialog>
 <dialog id="buyDlg"><form id="buyForm" novalidate><h2>Aggiungi acquisto</h2>
   <label>Cosa<select name="type"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option></select></label>
+  <div class="chips" id="presets" role="group" aria-label="Prodotto"></div>
   <label>Marca o descrizione<input name="name" maxlength="80" autocomplete="off"></label>
   <div class="two"><label><span id="qtyLabel"></span><input name="qty" type="number" inputmode="decimal" min="0" step="any"></label><label>Prezzo totale (€)<input name="price" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
   <label>Data<input name="date" type="date" required></label>
@@ -162,6 +163,8 @@ const KEY='smoke-tracker-v1';           // stessa chiave della 0.1/0.2: lo stori
 const DAY=86400000,MIN=60000;
 const CONTEXTS=['Caffè','Dopo pasto','Lavoro','Guida','Telefono','Stress','Noia','Compagnia','Alcol'];
 const TYPES={tobacco:{name:'Tabacco',unit:'g'},papers:{name:'Cartine',unit:'pezzi'},filters:{name:'Filtri',unit:'pezzi'}};
+// Prezzo di listino dal 14 ottobre 2026; dopo il primo acquisto vale l'ultimo prezzo pagato.
+const PRESET={type:'tobacco',name:'Pueblo Classic',grams:30,price:8.2};
 const DEFAULTS={openingGrams:0,defaultPercent:100,gramsPerCig:.5,dayStart:5,limit:null,lastBackup:null};
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -407,8 +410,16 @@ $('smokeForm').onsubmit=e=>{
 };
 $('delSmoke').onclick=()=>{const x=data.smokes.find(y=>y.id===editing);$('smokeDlg').close();if(!x)return;removeSmoke(x.id);toast('Eliminata',['Annulla',()=>{data.smokes.push(x);save()}])};
 const qtyLabel=()=>$('qtyLabel').textContent=$('buyForm').elements.type.value==='tobacco'?'Grammi in tutto':'Pezzi in tutto';
-$('buyForm').elements.type.onchange=qtyLabel;
-$('openBuy').onclick=()=>{$('buyForm').reset();$('buyForm').elements.date.value=keyOf(new Date());qtyLabel();$('buyDlg').showModal()};
+let preset=true;
+function drawPresets(){$('presets').hidden=$('buyForm').elements.type.value!==PRESET.type;$('presets').innerHTML=[[1,`${PRESET.name} ${PRESET.grams} g`],[0,'Altro tabacco']].map(([v,l])=>`<button type="button" data-preset="${v}" aria-pressed="${preset===!!v}">${l}</button>`).join('')}
+function fillPreset(on){
+  const f=$('buyForm').elements;preset=on;
+  const last=data.buys.filter(b=>b.type===PRESET.type&&b.name===PRESET.name&&b.grams===PRESET.grams).sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);
+  f.name.value=on?PRESET.name:'';f.qty.value=on?PRESET.grams:'';f.price.value=on?(last?last.price:PRESET.price).toFixed(2):'';drawPresets();
+}
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b)fillPreset(b.dataset.preset==='1')};
+$('buyForm').elements.type.onchange=e=>{qtyLabel();fillPreset(e.target.value===PRESET.type)};
+$('openBuy').onclick=()=>{$('buyForm').reset();$('buyForm').elements.date.value=keyOf(new Date());qtyLabel();fillPreset(true);$('buyDlg').showModal()};
 $('buyForm').onsubmit=e=>{
   e.preventDefault();const f=e.target.elements,t=f.type.value,q=inRange(f.qty.value,.01,1e6,null),p=inRange(f.price.value,0,1e6,null);
   if(!isDate(f.date.value)||f.date.value>keyOf(new Date()))return alert('Scegli una data non futura.');
