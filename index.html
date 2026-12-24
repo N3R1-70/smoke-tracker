@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101319"><meta name="description" content="Diario personale del consumo, acquisti e analisi.">
+<link rel="manifest" href="manifest.webmanifest"><title>Smoke Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#101319;--panel:#1b222c;--line:#303b49;--text:#f4f7fb;--muted:#9ba8b7;--green:#62c9a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px 90px}header{padding:20px 2px}.brand{font-size:22px;font-weight:850}.brand span{color:var(--green)}.sub,.small{color:var(--muted);font-size:12px}
+.page{display:none}.page.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0}
+.hero{text-align:center;padding:24px 12px}.num{font-size:56px;font-weight:900;line-height:1.2}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi .num{font-size:26px}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:13px;background:var(--green);color:#07130f;font-weight:750;cursor:pointer}button.secondary{background:#26313e;color:var(--text);border:1px solid var(--line)}button.danger{background:#512d34;color:#ffe1e4}.primary{width:100%;font-size:16px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#121820;color:var(--text)}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#111720ed;border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);font-size:11px;padding:9px 2px}nav button.active{color:var(--green);background:#1b302c}
+.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.bar{height:9px;background:#303b49;border-radius:10px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--green)}
+.notice{background:#2b281e;color:#f5d69c;border:1px solid #55462a;padding:11px;border-radius:12px;font-size:12px}.hidden{display:none!important}
+</style></head>
+<body><div class="app">
+<header><div class="brand">SMOKE <span>TRACKER</span></div><div class="sub">Il tuo diario, i tuoi dati, le tue decisioni.</div></header>
+<section id="home" class="page active">
+<div class="card hero"><div class="sub">CONSUMO DI OGGI</div><div class="num" id="todayCount">0</div><div class="sub">sigarette accese</div><button class="primary" id="addSmoke" style="margin-top:18px">＋ REGISTRA SIGARETTA</button><div class="small" style="margin-top:10px">Un tocco registra automaticamente data e ora.</div></div>
+<div class="grid"><div class="card kpi"><div class="num" id="avgDay">—</div><div class="small">Media al giorno</div></div><div class="card kpi"><div class="num" id="avgGap">—</div><div class="small">Intervallo medio</div></div><div class="card kpi"><div class="num" id="tobaccoDay">—</div><div class="small">Tabacco stimato oggi</div></div><div class="card kpi"><div class="num" id="costDay">—</div><div class="small">Costo stimato oggi</div></div></div>
+<div class="card"><b>Ultime registrazioni</b><div id="recentList" class="small" style="margin-top:8px">Nessuna registrazione.</div></div>
+<div class="notice">Le stime in grammi ed euro sono indicative, non misurazioni dirette.</div>
+</section>
+<section id="stats" class="page"><h3>Analisi del consumo</h3><div class="card"><label>Periodo</label><select id="range"><option value="7">Ultimi 7 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option><option value="180">Ultimi 6 mesi</option><option value="365">Ultimo anno</option><option value="all">Tutto lo storico</option></select></div>
+<div class="grid"><div class="card kpi"><div class="num" id="sTotal">0</div><div class="small">Sigarette accese</div></div><div class="card kpi"><div class="num" id="sAvg">—</div><div class="small">Media giornaliera</div></div><div class="card kpi"><div class="num" id="sGap">—</div><div class="small">Intervallo medio</div></div><div class="card kpi"><div class="num" id="sLongest">—</div><div class="small">Intervallo massimo</div></div><div class="card kpi"><div class="num" id="sGrams">—</div><div class="small">Tabacco stimato</div></div><div class="card kpi"><div class="num" id="sSpend">—</div><div class="small">Costo stimato</div></div></div><div class="card"><b>Consumo giornaliero</b><div id="dailyBars"></div></div><div class="card"><b>Distribuzione oraria</b><div id="hourBars"></div></div>
+</section>
+<section id="stock" class="page"><h3>Acquisti e scorte</h3><div class="grid"><div class="card kpi"><div class="num" id="stockGrams">—</div><div class="small">Tabacco residuo stimato</div></div><div class="card kpi"><div class="num" id="stockSpend">€0</div><div class="small">Spesa acquisti registrata</div></div></div>
+<div class="card"><b>Registra un acquisto</b><label>Categoria</label><select id="buyType"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option></select><label>Data</label><input id="buyDate" type="date"><label>Marca / descrizione</label><input id="buyName" placeholder="Descrizione"><label>Prezzo (€)</label><input id="buyPrice" type="number" min="0" step=".01"><div id="gramsWrap"><label>Peso confezione (g)</label><input id="buyGrams" type="number" min=".1" step=".1"></div><div id="unitsWrap" class="hidden"><label>Numero pezzi</label><input id="buyUnits" type="number" min="1"></div><button id="saveBuy" class="primary" style="margin-top:14px">＋ SALVA ACQUISTO</button></div><div class="card"><b>Storico acquisti</b><div id="purchaseList"></div></div></section>
+<section id="settings" class="page"><h3>Impostazioni e dati</h3><div class="card"><b>Stima del consumo</b><label>Grammi iniziali già presenti</label><input id="openingGrams" type="number" min="0" step=".1"><label>Percentuale media fumata per sigaretta</label><input id="defaultPercent" type="number" min="1" max="100" placeholder="100"><button id="saveSettings" class="secondary" style="width:100%;margin-top:12px">Salva impostazioni</button></div>
+<div class="card"><b>Backup e trasferimento</b><p class="small">Esporta tutti i dati in JSON. Puoi ripristinarli su questo o un altro dispositivo.</p><div class="grid"><button id="exportData">Esporta backup</button><label class="secondary" style="text-align:center;padding:12px;border-radius:12px"><input id="importFile" type="file" accept="application/json" class="hidden">Importa backup</label></div><button id="exportCsv" class="secondary" style="width:100%;margin-top:9px">Esporta registrazioni CSV</button></div><div class="card"><b>Privacy</b><p class="small">I dati restano nel browser di questo dispositivo. Nessun account e nessun invio a server. Esporta regolarmente un backup.</p><button id="clearData" class="danger" style="width:100%">Cancella tutti i dati</button></div><div class="small" style="text-align:center">Smoke Tracker · versione 0.1 · dati locali</div></section>
+</div>
+<nav><button class="active" data-page="home">⌂<br>Oggi</button><button data-page="stats">▥<br>Statistiche</button><button data-page="stock">▤<br>Acquisti</button><button data-page="settings">⚙<br>Impostazioni</button></nav>
+<script>
+const KEY='smoke-tracker-v1', today=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n||0), num=(n,d=1)=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:d});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let data=load();
+function fresh(){return {smokes:[],buys:[],settings:{openingGrams:0,defaultPercent:100}}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function sorted(){return [...data.smokes].sort((a,b)=>a.ts-b.ts)}
+function gaps(a){return a.slice(1).map((x,i)=>(x.ts-a[i].ts)/60000).filter(x=>x>=0)}
+function avg(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
+function gapText(m){if(m==null)return '—';let h=Math.floor(m/60),r=Math.round(m%60);return h?h+'h '+r+'m':r+' min'}
+function tobacco(){let b=data.buys.filter(x=>x.type==='tobacco'),g=b.reduce((s,x)=>s+(+x.grams||0),0),cost=b.reduce((s,x)=>s+(+x.price||0),0),first=b.length?Math.min(...b.map(x=>new Date(x.date+'T12:00:00').getTime())):0,days=first?Math.max(1,(Date.now()-first)/86400000+1):0,rate=days?g/days:0,cr=days?cost/days:0;return {g,cost,rate,cr,stock:Math.max(0,(+data.settings.openingGrams||0)+g-rate*days)}}
+function selected(){let v=document.getElementById('range').value;if(v==='all')return sorted();let min=Date.now()-(+v-1)*86400000;return sorted().filter(x=>x.ts>=min)}
+function barBlock(target,labels,values){let max=Math.max(1,...values);document.getElementById(target).innerHTML=labels.map((l,i)=>'<div class="small">'+l+' · '+values[i]+'</div><div class="bar"><i style="width:'+(values[i]/max*100)+'%"></i></div>').join('')}
+function render(){
+let sm=sorted(),todaySm=sm.filter(x=>x.date===today()),tb=tobacco(),g=gaps(sm);
+document.getElementById('todayCount').textContent=todaySm.length;document.getElementById('avgDay').textContent=num(sm.length/Math.max(1,periodDays(sm)),1);document.getElementById('avgGap').textContent=gapText(avg(g));document.getElementById('tobaccoDay').textContent=tb.rate?num(tb.rate,2)+' g':'—';document.getElementById('costDay').textContent=tb.cr?money(tb.cr):'—';
+document.getElementById('recentList').innerHTML=sm.slice(-5).reverse().map(x=>'<div class="item"><div>'+new Date(x.ts).toLocaleString('it-IT')+'<div class="small">'+(x.percent?x.percent+'% fumata':'Percentuale non indicata')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="secondary" data-edit="'+x.id+'">Dettagli</button></div>').join('')||'Nessuna registrazione.';
+let s=selected(),sg=gaps(s),days=periodDays(s);document.getElementById('sTotal').textContent=s.length;document.getElementById('sAvg').textContent=num(s.length/days,2);document.getElementById('sGap').textContent=gapText(avg(sg));document.getElementById('sLongest').textContent=gapText(sg.length?Math.max(...sg):null);document.getElementById('sGrams').textContent=tb.rate?num(tb.rate*days,1)+' g':'—';document.getElementById('sSpend').textContent=tb.cr?money(tb.cr*days):'—';
+let labels=[],vals=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);labels.push(k.slice(5));vals.push(sm.filter(x=>x.date===k).length)}barBlock('dailyBars',labels,vals);
+let hours=Array(6).fill(0);s.forEach(x=>hours[Math.min(5,Math.floor(new Date(x.ts).getHours()/4))]++);barBlock('hourBars',['00–04','04–08','08–12','12–16','16–20','20–24'],hours);
+document.getElementById('stockGrams').textContent=tb.g?num(tb.stock,1)+' g':'—';document.getElementById('stockSpend').textContent=money(data.buys.reduce((a,x)=>a+(+x.price||0),0));
+document.getElementById('purchaseList').innerHTML=[...data.buys].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="item"><div><b>'+esc(x.name||x.type)+'</b><div class="small">'+x.date+' · '+x.type+' · '+(x.type==='tobacco'?x.grams+' g':x.units+' pezzi')+'</div></div><div>'+money(x.price)+'<br><button class="secondary" data-del="'+x.id+'">Elimina</button></div></div>').join('')||'<div class="small">Nessun acquisto registrato.</div>';
+document.getElementById('openingGrams').value=data.settings.openingGrams||'';document.getElementById('defaultPercent').value=data.settings.defaultPercent||'';
+}
+function periodDays(a){if(!a.length)return 1;return Math.max(1,Math.ceil((Date.now()-a[0].ts)/86400000)+1)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('addSmoke').onclick=()=>{data.smokes.push({id:uid(),ts:Date.now(),date:today(),percent:null,note:''});save()};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-edit]');if(b){let x=data.smokes.find(y=>y.id===b.dataset.edit);let p=prompt('Percentuale fumata (1–100), vuoto per non indicarla:',x.percent||'');if(p===null)return;if(p.trim()!==''){let n=Number(p);if(n<1||n>100||!Number.isFinite(n)){alert('Inserisci un valore tra 1 e 100.');return}x.percent=n}let note=prompt('Nota facoltativa:',x.note||'');if(note!==null)x.note=note.trim();save()}let d=e.target.closest('[data-del]');if(d&&confirm('Eliminare questo acquisto?')){data.buys=data.buys.filter(x=>x.id!==d.dataset.del);save()}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));render()});
+document.getElementById('range').onchange=render;
+document.getElementById('buyDate').value=today();
+document.getElementById('buyType').onchange=e=>{let t=e.target.value;document.getElementById('gramsWrap').classList.toggle('hidden',t!=='tobacco');document.getElementById('unitsWrap').classList.toggle('hidden',t==='tobacco')};
+document.getElementById('saveBuy').onclick=()=>{let type=document.getElementById('buyType').value,date=document.getElementById('buyDate').value,price=Number(document.getElementById('buyPrice').value),grams=Number(document.getElementById('buyGrams').value),units=Number(document.getElementById('buyUnits').value);if(!date||!Number.isFinite(price)||price<0||(type==='tobacco'&&grams<=0)||(type!=='tobacco'&&units<=0)){alert('Controlla data, prezzo e quantità.');return}data.buys.push({id:uid(),type,date,price,name:document.getElementById('buyName').value.trim(),grams:type==='tobacco'?grams:0,units:type==='tobacco'?0:units});['buyName','buyPrice','buyGrams','buyUnits'].forEach(id=>document.getElementById(id).value='');save()};
+document.getElementById('saveSettings').onclick=()=>{data.settings.openingGrams=Number(document.getElementById('openingGrams').value)||0;data.settings.defaultPercent=Number(document.getElementById('defaultPercent').value)||100;save();alert('Impostazioni salvate.')};
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type:type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+document.getElementById('exportData').onclick=()=>download('smoke-tracker-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
+document.getElementById('exportCsv').onclick=()=>{let rows=[['data_ora','timestamp','percentuale_fumata','nota']].concat(sorted().map(x=>[new Date(x.ts).toISOString(),x.ts,x.percent||'',x.note||'']));download('smoke-tracker.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')};
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v.smokes)||!Array.isArray(v.buys)||!v.settings)throw Error();if(confirm('Il ripristino sostituirà i dati attuali. Continuare?')){data=v;save()}}catch(err){alert('File di backup non valido.')}e.target.value=''};
+document.getElementById('clearData').onclick=()=>{if(confirm('Cancellare tutte le registrazioni e gli acquisti da questo dispositivo?')){data=fresh();save()}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>
