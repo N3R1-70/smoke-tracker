@@ -1,88 +1,476 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101319"><meta name="description" content="Diario personale del consumo, acquisti e analisi.">
-<link rel="manifest" href="manifest.webmanifest"><title>Smoke Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2148c8">
+<meta name="description" content="Diario personale del consumo, acquisti e analisi.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Smoke Tracker</title>
 <style>
-:root{color-scheme:dark;--bg:#101319;--panel:#1b222c;--line:#303b49;--text:#f4f7fb;--muted:#9ba8b7;--green:#62c9a0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
-.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px 90px}header{padding:20px 2px}.brand{font-size:22px;font-weight:850}.brand span{color:var(--green)}.sub,.small{color:var(--muted);font-size:12px}
-.page{display:none}.page.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0}
-.hero{text-align:center;padding:24px 12px}.num{font-size:56px;font-weight:900;line-height:1.2}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi .num{font-size:26px}
-button,input,select{font:inherit}button{border:0;border-radius:12px;padding:13px;background:var(--green);color:#07130f;font-weight:750;cursor:pointer}button.secondary{background:#26313e;color:var(--text);border:1px solid var(--line)}button.danger{background:#512d34;color:#ffe1e4}.primary{width:100%;font-size:16px}
-label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#121820;color:var(--text)}
-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#111720ed;border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-nav button{background:transparent;color:var(--muted);font-size:11px;padding:9px 2px}nav button.active{color:var(--green);background:#1b302c}
-.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.bar{height:9px;background:#303b49;border-radius:10px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--green)}
-.notice{background:#2b281e;color:#f5d69c;border:1px solid #55462a;padding:11px;border-radius:12px;font-size:12px}.hidden{display:none!important}
-.explain{color:var(--muted);font-size:12px;margin:6px 0 12px}.metricline{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.metricline b{font-size:18px}.barlabel{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
-</style></head>
-<body><div class="app">
-<header><div class="brand">SMOKE <span>TRACKER</span></div><div class="sub">Il tuo diario, i tuoi dati, le tue decisioni.</div></header>
-<section id="home" class="page active">
-<div class="card hero"><div class="sub">CONSUMO DI OGGI</div><div class="num" id="todayCount">0</div><div class="sub">sigarette accese</div><button class="primary" id="addSmoke" style="margin-top:18px">＋ REGISTRA SIGARETTA</button><div class="small" style="margin-top:10px">Un tocco registra automaticamente data e ora.</div></div>
-<div class="grid"><div class="card kpi"><div class="num" id="avgDay">—</div><div class="small">Media al giorno</div></div><div class="card kpi"><div class="num" id="avgGap">—</div><div class="small">Intervallo medio</div></div><div class="card kpi"><div class="num" id="tobaccoDay">—</div><div class="small">Tabacco stimato oggi</div></div><div class="card kpi"><div class="num" id="costDay">—</div><div class="small">Costo stimato oggi</div></div></div>
-<div class="card"><b>Ultime registrazioni</b><div id="recentList" class="small" style="margin-top:8px">Nessuna registrazione.</div></div>
-<div class="notice">Le stime in grammi ed euro sono indicative, non misurazioni dirette.</div>
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:light dark;--bg:#f3f5f8;--raised:#fff;--ink:#15202e;--soft:#536174;--rule:#d3dae3;--blue:#2148c8;--onblue:#fff;--bar:#2f57d8;--dim:#dfe5ee;--ochre:#f2b544;--bad:#b3261e;--warnbg:#fff1d2;--warnink:#5c4100}
+@media(prefers-color-scheme:dark){:root{--bg:#141b26;--raised:#1e2837;--ink:#ecf1f8;--soft:#a5b2c4;--rule:#334054;--blue:#2447b8;--bar:#7f9fff;--dim:#2a3648;--bad:#ff9d94;--warnbg:#43361a;--warnink:#ffe2a6}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.display,.big,.led b,h2{font-family:"Barlow Condensed","Roboto Condensed",sans-serif-condensed,sans-serif;font-weight:600;font-feature-settings:"tnum"}
+main{max-width:680px;margin:auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.pad{padding:0 20px}
+.soft{color:var(--soft);font-size:14px}
+/* Oggi */
+.hero{background:var(--blue);color:var(--onblue);padding:calc(10px + env(safe-area-inset-top)) 20px 22px}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin:0 -12px}
+.daynav button{background:none;border:0;color:inherit;width:48px;height:48px;font-size:26px;line-height:1}
+.daynav button:disabled{opacity:.3}
+.daynav h1{text-align:center;font-size:17px;font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:4px}
+.big{font-size:112px;line-height:.86;letter-spacing:-.01em}
+.head p{font-size:15px;margin-top:8px}
+.since{text-align:right}
+.since .display{font-size:40px;line-height:1}
+.lane{position:relative;height:64px;margin:26px 0 40px;border-bottom:2px solid #ffffff8c}
+.lane i{position:absolute;bottom:0;width:5px;height:46px;margin-left:-2.5px;background:linear-gradient(#fff 0 72%,var(--ochre) 72%);box-shadow:0 0 0 1px var(--blue);border-radius:1px}
+.lane u{position:absolute;bottom:-2px;height:2px;right:0;background:#5f7edd}
+.lane span{position:absolute;top:69px;font-size:12px;transform:translateX(-50%);opacity:.9}
+.lane span:first-of-type{transform:none}.lane span:last-of-type{transform:translateX(-100%)}
+.log{display:block;width:100%;min-height:60px;border:0;border-radius:6px;background:#fff;color:#17338f;font-weight:700;font-size:19px}
+.log:active{background:#dfe6ff}
+.facts{padding-top:6px}
+section>.block{padding:22px 20px 0}
+h2{font-size:25px;line-height:1.15;margin-bottom:4px}
+.led{border-top:1px solid var(--rule);margin-top:10px}
+.led li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.led b{font-size:23px;line-height:1.1;white-space:nowrap;text-align:right}
+.led small{display:block;color:var(--soft);font-size:13px}
+.rows button.row{display:flex;width:100%;align-items:center;gap:14px;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:12px 0;min-height:52px}
+.row .display{font-size:23px;min-width:56px}
+.row .mid{flex:1;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.row .edit{font-size:14px;color:var(--bar);font-weight:600}
+.btn{min-height:48px;padding:10px 16px;border-radius:6px;border:1px solid var(--rule);background:var(--raised);font-weight:600}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.bad{color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btns .btn{flex:1 1 140px}
+.warn{background:var(--warnbg);color:var(--warnink);padding:12px 20px;font-size:14px}
+/* Moduli */
+label{display:block;font-size:14px;font-weight:600;margin-top:14px}
+label small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+input,select{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--raised)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--soft);background:transparent;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+dialog{border:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:680px;margin:auto auto 0;border-radius:14px 14px 0 0;background:var(--bg);color:var(--ink);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0a1020a6}
+/* Grafici */
+.periods{display:flex;margin:16px 20px 0;border:1px solid var(--soft);border-radius:6px;overflow:hidden}
+.periods button{flex:1;border:0;background:none;min-height:44px;padding:4px;font-size:14px;font-weight:600}
+.periods button+button{border-left:1px solid var(--soft)}
+.periods button[aria-pressed=true]{background:var(--blue);color:#fff}
+.read{min-height:24px;font-size:15px;margin-top:4px}
+.chart{position:relative;height:150px;margin:12px 0 26px;display:flex;touch-action:pan-y;border-bottom:1px solid var(--soft)}
+.chart>div{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;padding:0 1px;height:100%}
+.chart>div>i{display:block;width:100%;max-width:24px;margin:auto auto 0;background:var(--bar);border-radius:4px 4px 0 0}
+.chart.many>div{padding:0 .5px}.chart.many i{border-radius:1px 1px 0 0}
+.chart>div.none{background:repeating-linear-gradient(135deg,var(--dim) 0 2px,transparent 2px 6px)}
+.chart>div.on{background:var(--dim)}
+.chart>span{position:absolute;top:calc(100% + 5px);font-size:12px;color:var(--soft);white-space:nowrap;transform:translateX(-50%)}
+.chart>em{position:absolute;right:0;font-style:normal;font-size:12px;color:var(--soft);top:-16px}
+.chart>hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:2px dashed var(--soft);pointer-events:none}
+.hbar{padding:7px 0}.hbar p{display:flex;justify-content:space-between;font-size:15px}
+.hbar i{display:block;height:10px;background:var(--bar);border-radius:0 4px 4px 0;margin-top:3px;min-width:2px}
+details{margin-top:4px}summary{min-height:44px;display:flex;align-items:center;color:var(--bar);font-size:14px;font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 0;border-bottom:1px solid var(--rule)}td:last-child,th:last-child{text-align:right}
+/* Barra e avvisi */
+nav{position:fixed;inset:auto 0 0;background:var(--raised);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav div{display:flex;max-width:680px;margin:auto}
+nav button{flex:1;min-height:58px;background:none;border:0;border-top:3px solid transparent;font-size:15px;color:var(--soft);padding:0}
+nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weight:700}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:656px;margin:auto;background:#15202e;color:#fff;border:1px solid #46546a;border-radius:8px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:4px;z-index:3;font-size:15px}
+#toast span{flex:1}#toast button{min-height:44px;background:none;border:0;color:#ffd27d;font-weight:700;padding:0 10px}
+@media(max-width:340px){.big{font-size:88px}.since .display{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+<section id="oggi">
+  <div class="hero">
+    <div class="daynav"><button id="prev" aria-label="Giorno precedente">‹</button><h1 id="dayTitle"></h1><button id="next" aria-label="Giorno successivo">›</button></div>
+    <div class="head"><div><div class="big" id="count">0</div><p id="countLabel"></p></div><div class="since" id="sinceBox"><div class="display" id="since"></div><p>dall’ultima</p></div></div>
+    <div class="lane" id="lane" role="img"></div>
+    <button class="log" id="log"></button>
+  </div>
+  <div class="warn" id="backupHint" hidden></div>
+  <div class="pad facts"><ul class="led" id="facts" style="border-top:0;margin-top:0"></ul></div>
+  <div class="block"><h2>Registrazioni</h2><div class="rows" id="dayList"></div><div class="btns" id="dayMarks"></div></div>
 </section>
-<section id="stats" class="page"><h3>Statistiche</h3><div class="card"><label>Periodo di analisi</label><select id="range"><option value="7">Ultimi 7 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option><option value="180">Ultimi 6 mesi</option><option value="365">Ultimo anno</option><option value="all">Tutto lo storico</option></select></div>
-<div class="grid"><div class="card kpi"><div class="num" id="sTotal">0</div><div class="small">Sigarette registrate</div></div><div class="card kpi"><div class="num" id="sAvg">—</div><div class="small">Media al giorno nel periodo</div></div><div class="card kpi"><div class="num" id="sGap">—</div><div class="small">Intervallo medio tra sigarette</div></div><div class="card kpi"><div class="num" id="sLongest">—</div><div class="small">Intervallo massimo nella giornata</div></div><div class="card kpi"><div class="num" id="sFirst">—</div><div class="small">Orario tipico prima sigaretta</div></div><div class="card kpi"><div class="num" id="sWindow">—</div><div class="small">Durata media della giornata di fumo</div></div><div class="card kpi"><div class="num" id="sGrams">—</div><div class="small">Tabacco stimato</div></div><div class="card kpi"><div class="num" id="sSpend">—</div><div class="small">Costo stimato</div></div></div>
-<div class="card"><b>Consumo giorno per giorno</b><p class="explain">Numero di sigarette registrate in ciascun giorno. I giorni senza registrazioni sono indicati come “nessun dato”, non come zero.</p><div id="dailyBars"></div></div>
-<div class="card"><b>In quali orari fumi?</b><p class="explain">Ripartizione delle sigarette per fascia oraria nel periodo selezionato. La barra indica la quota sul totale, non una media.</p><div id="hourBars"></div></div>
-<div class="card"><b>Come leggere questi numeri</b><p class="explain">La giornata di consumo inizia con la prima sigaretta registrata. Gli intervalli sono calcolati solo tra sigarette dello stesso giorno: la pausa notturna è esclusa.</p></div>
+<section id="statistiche" hidden>
+  <div class="periods" id="periods" role="group" aria-label="Periodo"></div>
+  <div class="block" id="statBody"></div>
 </section>
-<section id="stock" class="page"><h3>Acquisti e scorte</h3><div class="grid"><div class="card kpi"><div class="num" id="stockGrams">—</div><div class="small">Tabacco residuo stimato</div></div><div class="card kpi"><div class="num" id="stockSpend">€0</div><div class="small">Spesa acquisti registrata</div></div></div>
-<div class="card"><b>Registra un acquisto</b><label>Categoria</label><select id="buyType"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option></select><label>Data</label><input id="buyDate" type="date"><label>Marca / descrizione</label><input id="buyName" placeholder="Descrizione"><label>Prezzo (€)</label><input id="buyPrice" type="number" min="0" step=".01"><div id="gramsWrap"><label>Peso confezione (g)</label><input id="buyGrams" type="number" min=".1" step=".1"></div><div id="unitsWrap" class="hidden"><label>Numero pezzi</label><input id="buyUnits" type="number" min="1"></div><button id="saveBuy" class="primary" style="margin-top:14px">＋ SALVA ACQUISTO</button></div><div class="card"><b>Storico acquisti</b><div id="purchaseList"></div></div></section>
-<section id="settings" class="page"><h3>Impostazioni e dati</h3><div class="card"><b>Stima del consumo</b><label>Grammi iniziali già presenti</label><input id="openingGrams" type="number" min="0" step=".1"><label>Percentuale media fumata per sigaretta</label><input id="defaultPercent" type="number" min="1" max="100" placeholder="100"><button id="saveSettings" class="secondary" style="width:100%;margin-top:12px">Salva impostazioni</button></div>
-<div class="card"><b>Backup e trasferimento</b><p class="small">Esporta tutti i dati in JSON. Puoi ripristinarli su questo o un altro dispositivo.</p><div class="grid"><button id="exportData">Esporta backup</button><label class="secondary" style="text-align:center;padding:12px;border-radius:12px"><input id="importFile" type="file" accept="application/json" class="hidden">Importa backup</label></div><button id="exportCsv" class="secondary" style="width:100%;margin-top:9px">Esporta registrazioni CSV</button></div><div class="card"><b>Privacy</b><p class="small">I dati restano nel browser di questo dispositivo. Nessun account e nessun invio a server. Esporta regolarmente un backup.</p><button id="clearData" class="danger" style="width:100%">Cancella tutti i dati</button></div><div class="small" style="text-align:center">Smoke Tracker · versione 0.2 · dati locali</div></section>
-</div>
-<nav><button class="active" data-page="home">⌂<br>Oggi</button><button data-page="stats">▥<br>Statistiche</button><button data-page="stock">▤<br>Acquisti</button><button data-page="settings">⚙<br>Impostazioni</button></nav>
+<section id="scorte" hidden>
+  <div class="block"><h2>Cosa ti resta</h2><ul class="led" id="stockList"></ul><div class="btns"><button class="btn main" id="openBuy">Aggiungi acquisto</button><button class="btn" id="openCount">Conta le scorte</button></div></div>
+  <div class="block"><h2>Quanto costa</h2><ul class="led" id="costList"></ul></div>
+  <div class="block"><h2>Acquisti</h2><ul class="led" id="buyList"></ul></div>
+</section>
+<section id="dati" hidden>
+  <div class="block"><h2>Impostazioni</h2>
+    <form id="setForm">
+      <label>Tabacco per sigaretta (g)<small>Pesa 10 sigarette e dividi per 10, oppure usa “Conta le scorte”.</small><input name="gramsPerCig" type="number" inputmode="decimal" min="0.05" max="3" step="0.01" required></label>
+      <label>Quanto ne fumi di solito (%)<small>Vale per le sigarette senza percentuale.</small><input name="defaultPercent" type="number" inputmode="numeric" min="1" max="100" required></label>
+      <label>La giornata inizia alle<small>Una sigaretta prima di quest’ora conta per il giorno precedente.</small><select name="dayStart"></select></label>
+      <label>Limite giornaliero<small>Facoltativo. Lascia vuoto per non usarlo.</small><input name="limit" type="number" inputmode="numeric" min="1" max="200"></label>
+      <label>Tabacco già in casa all’inizio (g)<input name="openingGrams" type="number" inputmode="decimal" min="0" step="0.1"></label>
+      <div class="btns"><button class="btn main">Salva impostazioni</button></div>
+    </form></div>
+  <div class="block"><h2>Backup</h2><p class="soft" id="backupInfo"></p>
+    <div class="btns"><button class="btn main" id="exportJson">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><button class="btn" id="exportCsv">Esporta CSV</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+  <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono. Se cancelli i dati di Chrome li perdi: il backup è l’unica copia.</p>
+    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3</p></div>
+</section>
+</main>
+<nav aria-label="Sezioni"><div><button data-page="oggi">Oggi</button><button data-page="statistiche">Statistiche</button><button data-page="scorte">Scorte</button><button data-page="dati">Dati</button></div></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="smokeDlg"><form id="smokeForm" novalidate><h2 id="smokeTitle"></h2>
+  <label>Data e ora<input name="when" type="datetime-local" required></label>
+  <label id="ctxLabel">In che momento?</label><div class="chips" id="ctx" role="group" aria-labelledby="ctxLabel"></div>
+  <label>Percentuale fumata<small>Lascia vuoto se non vuoi indicarla.</small><input name="percent" type="number" inputmode="numeric" min="1" max="100"></label>
+  <label>Nota<input name="note" maxlength="200" autocomplete="off"></label>
+  <div class="btns"><button class="btn main">Salva</button><button class="btn" type="button" data-close>Chiudi</button><button class="btn bad" type="button" id="delSmoke">Elimina</button></div></form></dialog>
+<dialog id="buyDlg"><form id="buyForm" novalidate><h2>Aggiungi acquisto</h2>
+  <label>Cosa<select name="type"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option></select></label>
+  <label>Marca o descrizione<input name="name" maxlength="80" autocomplete="off"></label>
+  <div class="two"><label><span id="qtyLabel"></span><input name="qty" type="number" inputmode="decimal" min="0" step="any"></label><label>Prezzo totale (€)<input name="price" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+  <label>Data<input name="date" type="date" required></label>
+  <div class="btns"><button class="btn main">Salva acquisto</button><button class="btn" type="button" data-close>Chiudi</button></div></form></dialog>
+<dialog id="countDlg"><form id="countForm" novalidate><h2>Conta le scorte</h2><p class="soft">Scrivi quanto hai davvero in questo momento. Le stime ripartono da qui. Lascia vuoto ciò che non hai contato.</p>
+  <label>Tabacco (g)<input name="tobacco" type="number" inputmode="decimal" min="0" step="any"></label>
+  <div class="two"><label>Cartine<input name="papers" type="number" inputmode="numeric" min="0"></label><label>Filtri<input name="filters" type="number" inputmode="numeric" min="0"></label></div>
+  <div class="btns"><button class="btn main">Salva conteggio</button><button class="btn" type="button" data-close>Chiudi</button></div></form></dialog>
+<dialog id="importDlg"><h2>Importa backup</h2><p id="importText"></p><div class="btns"><button class="btn main" id="doMerge">Unisci ai dati attuali</button><button class="btn bad" id="doReplace">Sostituisci tutto</button><button class="btn" data-close>Annulla</button></div></dialog>
 <script>
-const KEY='smoke-tracker-v1', today=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n||0), num=(n,d=1)=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:d});
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let data=load();
-function fresh(){return {smokes:[],buys:[],settings:{openingGrams:0,defaultPercent:100}}}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function sorted(){return [...data.smokes].sort((a,b)=>a.ts-b.ts)}
-function gaps(a){return a.slice(1).map((x,i)=>(x.ts-a[i].ts)/60000).filter(x=>x>=0)}
-function intradayGaps(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));return Object.values(groups).flatMap(day=>day.slice(1).map((x,i)=>(x.ts-day[i].ts)/60000).filter(v=>v>=0))}
-function dailyWindows(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));return Object.values(groups).filter(day=>day.length>1).map(day=>(day[day.length-1].ts-day[0].ts)/60000)}
-function avgFirstClock(a){let groups={};a.forEach(x=>(groups[x.date]||(groups[x.date]=[])).push(x));let mins=Object.values(groups).map(day=>{let d=new Date(day[0].ts);return d.getHours()*60+d.getMinutes()}).sort((x,y)=>x-y);if(!mins.length)return null;let mid=Math.floor(mins.length/2);return mins.length%2?mins[mid]:(mins[mid-1]+mins[mid])/2}
-function clockText(m){if(m==null)return '—';let n=Math.round(m);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function avg(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
-function gapText(m){if(m==null)return '—';let h=Math.floor(m/60),r=Math.round(m%60);return h?h+'h '+r+'m':r+' min'}
-function tobacco(){let b=data.buys.filter(x=>x.type==='tobacco'),g=b.reduce((s,x)=>s+(+x.grams||0),0),cost=b.reduce((s,x)=>s+(+x.price||0),0),first=b.length?Math.min(...b.map(x=>new Date(x.date+'T12:00:00').getTime())):0,days=first?Math.max(1,(Date.now()-first)/86400000+1):0,rate=days?g/days:0,cr=days?cost/days:0;return {g,cost,rate,cr,stock:Math.max(0,(+data.settings.openingGrams||0)+g-rate*days)}}
-function selected(){let v=document.getElementById('range').value;if(v==='all')return sorted();let min=Date.now()-(+v-1)*86400000;return sorted().filter(x=>x.ts>=min)}
-function barBlock(target,labels,values,emptyFlags){let max=Math.max(1,...values);document.getElementById(target).innerHTML=labels.map((l,i)=>'<div class="barlabel"><span>'+l+'</span><b>'+(emptyFlags&&emptyFlags[i]?'nessun dato':values[i])+'</b></div><div class="bar"><i style="width:'+(emptyFlags&&emptyFlags[i]?0:values[i]/max*100)+'%"></i></div>').join('')}
-function render(){
-let sm=sorted(),todaySm=sm.filter(x=>x.date===today()),tb=tobacco(),g=intradayGaps(sm);
-document.getElementById('todayCount').textContent=todaySm.length;document.getElementById('avgDay').textContent=num(sm.length/Math.max(1,periodDays(sm)),1);document.getElementById('avgGap').textContent=gapText(avg(g));document.getElementById('tobaccoDay').textContent=tb.rate?num(tb.rate,2)+' g':'—';document.getElementById('costDay').textContent=tb.cr?money(tb.cr):'—';
-document.getElementById('recentList').innerHTML=sm.slice(-5).reverse().map(x=>'<div class="item"><div>'+new Date(x.ts).toLocaleString('it-IT')+'<div class="small">'+(x.percent?x.percent+'% fumata':'Percentuale non indicata')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="secondary" data-edit="'+x.id+'">Dettagli</button></div>').join('')||'Nessuna registrazione.';
-let s=selected(),sg=intradayGaps(s),windows=dailyWindows(s),days=periodDays(s);document.getElementById('sTotal').textContent=s.length;document.getElementById('sAvg').textContent=num(s.length/days,2);document.getElementById('sGap').textContent=gapText(avg(sg));document.getElementById('sLongest').textContent=gapText(sg.length?Math.max(...sg):null);document.getElementById('sFirst').textContent=clockText(avgFirstClock(s));document.getElementById('sWindow').textContent=gapText(avg(windows));document.getElementById('sGrams').textContent=tb.rate?num(tb.rate*days,1)+' g':'—';document.getElementById('sSpend').textContent=tb.cr?money(tb.cr*days):'—';
-let labels=[],vals=[],missing=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),count=sm.filter(x=>x.date===k).length;labels.push(k.slice(5));vals.push(count);missing.push(!sm.some(x=>x.date===k))}barBlock('dailyBars',labels,vals,missing);
-let hours=Array(6).fill(0);s.forEach(x=>hours[Math.min(5,Math.floor(new Date(x.ts).getHours()/4))]++);let total=s.length;document.getElementById('hourBars').innerHTML=['00–04','04–08','08–12','12–16','16–20','20–24'].map((l,i)=>'<div class="barlabel"><span>'+l+'</span><b>'+hours[i]+' ('+(total?(hours[i]/total*100).toFixed(0):0)+'%)</b></div><div class="bar"><i style="width:'+(total?hours[i]/total*100:0)+'%"></i></div>').join('');
-document.getElementById('stockGrams').textContent=tb.g?num(tb.stock,1)+' g':'—';document.getElementById('stockSpend').textContent=money(data.buys.reduce((a,x)=>a+(+x.price||0),0));
-document.getElementById('purchaseList').innerHTML=[...data.buys].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="item"><div><b>'+esc(x.name||x.type)+'</b><div class="small">'+x.date+' · '+x.type+' · '+(x.type==='tobacco'?x.grams+' g':x.units+' pezzi')+'</div></div><div>'+money(x.price)+'<br><button class="secondary" data-del="'+x.id+'">Elimina</button></div></div>').join('')||'<div class="small">Nessun acquisto registrato.</div>';
-document.getElementById('openingGrams').value=data.settings.openingGrams||'';document.getElementById('defaultPercent').value=data.settings.defaultPercent||'';
+'use strict';
+/* ---------- Dati ---------- */
+const KEY='smoke-tracker-v1';           // stessa chiave della 0.1/0.2: lo storico resta valido
+const DAY=86400000,MIN=60000;
+const CONTEXTS=['Caffè','Dopo pasto','Lavoro','Guida','Telefono','Stress','Noia','Compagnia','Alcol'];
+const TYPES={tobacco:{name:'Tabacco',unit:'g'},papers:{name:'Cartine',unit:'pezzi'},filters:{name:'Filtri',unit:'pezzi'}};
+const DEFAULTS={openingGrams:0,defaultPercent:100,gramsPerCig:.5,dayStart:5,limit:null,lastBackup:null};
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const inRange=(v,a,b,d)=>{const n=v===null||v===''?NaN:Number(v);return Number.isFinite(n)&&n>=a&&n<=b?n:d};
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+
+// Ripulisce qualsiasi cosa arrivi da disco o da un backup.
+function normalize(raw){
+  raw=raw&&typeof raw==='object'?raw:{};
+  const list=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[];
+  const id=x=>/^[\w-]{1,40}$/.test(x)?x:uid();
+  const s=raw.settings||{},days={};
+  for(const [k,v] of Object.entries(raw.days||{}))if(isDate(k)&&(v==='zero'||v==='skip'))days[k]=v;
+  return {
+    smokes:list(raw.smokes).filter(x=>Number.isFinite(x.ts)&&x.ts>0).map(x=>({id:id(x.id),ts:x.ts,percent:inRange(x.percent,1,100,null),note:String(x.note||'').slice(0,200),ctx:CONTEXTS.includes(x.ctx)?x.ctx:''})).sort((a,b)=>a.ts-b.ts),
+    buys:list(raw.buys).filter(x=>TYPES[x.type]&&isDate(x.date)).map(x=>({id:id(x.id),type:x.type,date:x.date,at:Number.isFinite(x.at)?x.at:null,price:inRange(x.price,0,1e6,0),name:String(x.name||'').slice(0,80),grams:inRange(x.grams,0,1e6,0),units:inRange(x.units,0,1e6,0)})),
+    counts:list(raw.counts).filter(x=>TYPES[x.type]&&Number.isFinite(x.ts)&&inRange(x.qty,0,1e6,-1)>=0).map(x=>({id:id(x.id),type:x.type,ts:x.ts,qty:Number(x.qty)})),
+    days,
+    settings:{openingGrams:inRange(s.openingGrams,0,1e6,0),defaultPercent:inRange(s.defaultPercent,1,100,100),gramsPerCig:inRange(s.gramsPerCig,.05,3,DEFAULTS.gramsPerCig),dayStart:Math.floor(inRange(s.dayStart,0,12,5)),limit:inRange(s.limit,1,200,null),lastBackup:Number.isFinite(s.lastBackup)?s.lastBackup:null}
+  };
 }
-function periodDays(a){if(!a.length)return 1;return Math.max(1,Math.ceil((Date.now()-a[0].ts)/86400000)+1)}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('addSmoke').onclick=()=>{data.smokes.push({id:uid(),ts:Date.now(),date:today(),percent:null,note:''});save()};
-document.addEventListener('click',e=>{let b=e.target.closest('[data-edit]');if(b){let x=data.smokes.find(y=>y.id===b.dataset.edit);let p=prompt('Percentuale fumata (1–100), vuoto per non indicarla:',x.percent||'');if(p===null)return;if(p.trim()!==''){let n=Number(p);if(n<1||n>100||!Number.isFinite(n)){alert('Inserisci un valore tra 1 e 100.');return}x.percent=n}let note=prompt('Nota facoltativa:',x.note||'');if(note!==null)x.note=note.trim();save()}let d=e.target.closest('[data-del]');if(d&&confirm('Eliminare questo acquisto?')){data.buys=data.buys.filter(x=>x.id!==d.dataset.del);save()}});
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));render()});
-document.getElementById('range').onchange=render;
-document.getElementById('buyDate').value=today();
-document.getElementById('buyType').onchange=e=>{let t=e.target.value;document.getElementById('gramsWrap').classList.toggle('hidden',t!=='tobacco');document.getElementById('unitsWrap').classList.toggle('hidden',t==='tobacco')};
-document.getElementById('saveBuy').onclick=()=>{let type=document.getElementById('buyType').value,date=document.getElementById('buyDate').value,price=Number(document.getElementById('buyPrice').value),grams=Number(document.getElementById('buyGrams').value),units=Number(document.getElementById('buyUnits').value);if(!date||!Number.isFinite(price)||price<0||(type==='tobacco'&&grams<=0)||(type!=='tobacco'&&units<=0)){alert('Controlla data, prezzo e quantità.');return}data.buys.push({id:uid(),type,date,price,name:document.getElementById('buyName').value.trim(),grams:type==='tobacco'?grams:0,units:type==='tobacco'?0:units});['buyName','buyPrice','buyGrams','buyUnits'].forEach(id=>document.getElementById(id).value='');save()};
-document.getElementById('saveSettings').onclick=()=>{data.settings.openingGrams=Number(document.getElementById('openingGrams').value)||0;data.settings.defaultPercent=Number(document.getElementById('defaultPercent').value)||100;save();alert('Impostazioni salvate.')};
-function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type:type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-document.getElementById('exportData').onclick=()=>download('smoke-tracker-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
-document.getElementById('exportCsv').onclick=()=>{let rows=[['data_ora','timestamp','percentuale_fumata','nota']].concat(sorted().map(x=>[new Date(x.ts).toISOString(),x.ts,x.percent||'',x.note||'']));download('smoke-tracker.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')};
-document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v.smokes)||!Array.isArray(v.buys)||!v.settings)throw Error();if(confirm('Il ripristino sostituirà i dati attuali. Continuare?')){data=v;save()}}catch(err){alert('File di backup non valido.')}e.target.value=''};
-document.getElementById('clearData').onclick=()=>{if(confirm('Cancellare tutte le registrazioni e gli acquisti da questo dispositivo?')){data=fresh();save()}};
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);return normalize(raw?JSON.parse(raw):null)}
+  catch(e){try{if(raw)localStorage.setItem(KEY+'-illeggibile',raw)}catch(_){}return normalize(null)}
+}
+let data=load();
+function save(){
+  data.smokes.sort((a,b)=>a.ts-b.ts);
+  try{localStorage.setItem(KEY,JSON.stringify(data))}
+  catch(e){toast('Non riesco a salvare: memoria del browser piena o bloccata. Esporta subito un backup.')}
+  render();
+}
+
+/* ---------- Giorni ---------- */
+const keyOf=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const noon=k=>new Date(k+'T12:00:00');
+const shift=(k,n)=>{const d=noon(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const between=(a,b)=>Math.round((noon(b)-noon(a))/DAY);
+function dayOf(ts){const d=new Date(ts),k=keyOf(d);return d.getHours()<data.settings.dayStart?shift(k,-1):k}
+const today=()=>dayOf(Date.now());
+// Minuti dall'inizio della giornata di consumo: così 00:30 viene dopo 23:00.
+function minuteOf(ts){const d=new Date(ts);return(d.getHours()*60+d.getMinutes()-data.settings.dayStart*60+1440)%1440}
+const clockOf=m=>{const n=(Math.round(m)+data.settings.dayStart*60)%1440;return p2(Math.floor(n/60))+':'+p2(n%60)};
+function byDay(list=data.smokes){const m={};for(const x of list)(m[dayOf(x.ts)]??=[]).push(x);return m}
+// Un giorno entra nelle medie se è concluso, ha registrazioni (o è segnato a zero) e non è segnato incompleto.
+const counts=(k,g)=>k<today()&&data.days[k]!=='skip'&&(!!g[k]||data.days[k]==='zero');
+
+/* ---------- Calcoli ---------- */
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>a.length?sum(a)/a.length:null;
+function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+const gapsOf=l=>l.slice(1).map((x,i)=>(x.ts-l[i].ts)/MIN);
+const smoked=x=>(x.percent??data.settings.defaultPercent)/100;
+const qty=b=>b.type==='tobacco'?b.grams:b.units;
+function unitPrice(type){const b=data.buys.filter(x=>x.type===type&&qty(x)>0);const q=sum(b.map(qty));return q?sum(b.map(x=>x.price))/q:null}
+function cigCost(){const t=unitPrice('tobacco');return t===null?null:t*data.settings.gramsPerCig+(unitPrice('papers')??0)+(unitPrice('filters')??0)}
+const lastCount=type=>data.counts.filter(c=>c.type===type).sort((a,b)=>b.ts-a.ts)[0]||null;
+// Scorta = punto di partenza + acquisti successivi - sigarette successive. Una sigaretta consuma
+// tutto il tabacco rollato, anche se ne fumi metà.
+function stock(type,now=Date.now()){
+  const buys=data.buys.filter(b=>b.type===type),c=lastCount(type),open=type==='tobacco'?data.settings.openingGrams:0;
+  if(!c&&!buys.length&&!open)return null;
+  let start,from,used;
+  if(c){start=c.qty;from=c.ts;used=buys.filter(b=>{const k=keyOf(new Date(c.ts));return b.date>k||(b.date===k&&(b.at??noon(b.date).getTime())>c.ts)})}
+  else{start=open;used=buys;from=open?0:Math.min(...buys.map(b=>new Date(b.date+'T00:00:00').getTime()))}
+  const n=data.smokes.filter(x=>x.ts>from&&x.ts<=now).length;
+  const total=start+sum(used.map(qty)),left=total-n*(type==='tobacco'?data.settings.gramsPerCig:1);
+  return{left:Math.max(0,left),short:left<-1e-9,n,total};
+}
+function windowStats(from,to,g=byDay()){
+  const days=[];for(let k=from;k<=to;k=shift(k,1))days.push(k);
+  const full=days.filter(k=>counts(k,g)),lists=days.filter(k=>g[k]&&data.days[k]!=='skip').map(k=>g[k]);
+  const all=days.flatMap(k=>g[k]||[]),per=full.map(k=>(g[k]||[]).length),gaps=lists.flatMap(gapsOf);
+  const done=full.filter(k=>g[k]).map(k=>g[k]);
+  return{days,full,all,per,avg:mean(per),gaps,first:median(lists.map(l=>minuteOf(l[0].ts))),last:median(done.map(l=>minuteOf(l.at(-1).ts))),missing:days.filter(k=>k<today()&&!g[k]&&!data.days[k]).length};
+}
+function recentAvg(){const t=today();return windowStats(shift(t,-30),t).avg}
+
+/* ---------- Testi ---------- */
+const num=(n,d=1)=>Number(n).toLocaleString('it-IT',{maximumFractionDigits:d});
+const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const dur=m=>{if(m===null)return'—';m=Math.round(m);const h=Math.floor(m/60);return h?h+'h '+p2(m%60)+'m':m+' min'};
+const time=ts=>new Date(ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const dmy=(k,o)=>noon(k).toLocaleDateString('it-IT',o||{day:'numeric',month:'short'});
+const cig=n=>n===1?'sigaretta':'sigarette';
+const row=(l,v,s)=>`<li><span>${l}${s?`<small>${s}</small>`:''}</span><b>${v}</b></li>`;
+const local=ts=>{const d=new Date(ts);return keyOf(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+
+/* ---------- Oggi ---------- */
+let view=today(),lastToday=view,page='oggi',period=30;
+function renderDay(){
+  const t=today(),g=byDay(),l=g[view]||[],isT=view===t,start=data.settings.dayStart,lim=data.settings.limit;
+  $('dayTitle').textContent=(isT?'Oggi, ':view===shift(t,-1)?'Ieri, ':'')+dmy(view,{weekday:'long',day:'numeric',month:'long'});
+  $('next').disabled=isT;
+  $('count').textContent=l.length;
+  $('countLabel').textContent=cig(l.length)+(lim?` su ${lim}`:'');
+  const last=data.smokes.filter(x=>x.ts<=Date.now()).at(-1);
+  $('sinceBox').hidden=!isT||!last;
+  if(last){const m=Math.floor((Date.now()-last.ts)/MIN);$('since').textContent=m>=2880?Math.floor(m/1440)+' giorni':dur(m)}
+  const now=isT?minuteOf(Date.now())/14.4:100;
+  $('lane').innerHTML=(isT?`<u style="left:${now}%"></u>`:'')+l.map(x=>`<i style="left:${minuteOf(x.ts)/14.4}%"></i>`).join('')+[0,6,12,18,24].map(h=>`<span style="left:${h/.24}%">${p2((h+start)%24)}</span>`).join('');
+  $('lane').setAttribute('aria-label',l.length?'Orari: '+l.map(x=>time(x.ts)).join(', '):'Nessuna sigaretta registrata');
+  $('log').textContent=isT?'Registra sigaretta':'Aggiungi a questo giorno';
+  const f=[],gaps=gapsOf(l),c=cigCost();
+  if(isT){
+    const past=windowStats(shift(t,-30),shift(t,-1),g).full;
+    if(past.length>=3){const m=minuteOf(Date.now()),u=mean(past.map(k=>(g[k]||[]).filter(x=>minuteOf(x.ts)<=m).length));f.push(row('Di solito a quest’ora',num(u),`Media di ${past.length} giorni`))}
+    const y=shift(t,-1);if(g[y]||data.days[y]==='zero')f.push(row('Ieri in tutto',(g[y]||[]).length));
+  }
+  if(gaps.length){f.push(row('Intervallo medio',dur(mean(gaps))));f.push(row('Pausa più lunga',dur(Math.max(...gaps))))}
+  if(l.length){f.push(row('Tabacco usato',num(l.length*data.settings.gramsPerCig)+' g','Stima'));if(c!==null)f.push(row('Costo',eur(l.length*c),'Stima'))}
+  $('facts').innerHTML=f.join('');
+  $('dayList').innerHTML=[...l].reverse().map(x=>`<button class="row" data-edit="${x.id}"><span class="display">${time(x.ts)}</span><span class="mid">${esc([x.ctx,x.percent?x.percent+'% fumata':'',x.note].filter(Boolean).join(', '))}</span><span class="edit">Modifica</span></button>`).join('')
+    ||`<p class="soft">${data.days[view]==='zero'?'Giorno segnato senza sigarette: conta come zero nelle medie.':isT?'Ancora niente oggi. Tocca “Registra sigaretta” quando ne accendi una.':'Nessun dato: questo giorno non entra nelle medie.'}</p>`;
+  const m=data.days[view];
+  $('dayMarks').innerHTML=(!isT&&!l.length?`<button class="btn" data-mark="zero">${m==='zero'?'Togli “non ho fumato”':'Non ho fumato'}</button>`:'')+(l.length?`<button class="btn" data-mark="skip">${m==='skip'?'Rimetti nelle medie':'Giorno incompleto: escludi dalle medie'}</button>`:'');
+  const lb=data.settings.lastBackup,old=data.smokes.length>=30&&(!lb||Date.now()-lb>14*DAY);
+  $('backupHint').hidden=!old||!isT;
+  $('backupHint').textContent=lb?`Ultimo backup ${Math.floor((Date.now()-lb)/DAY)} giorni fa. Fanne uno dalla sezione Dati.`:'Non hai ancora un backup. Fanne uno dalla sezione Dati.';
+}
+
+/* ---------- Grafici ---------- */
+const charts={};
+function chart(id,items,{ticks,fmt,def,ref,head}){
+  const max=Math.max(ref||0,...items.map(x=>x.v??0),1);charts[id]={items,fmt,def,sel:-1};
+  return`<p class="read" id="${id}-r" aria-live="polite">${def}</p><div class="chart${items.length>45?' many':''}" id="${id}" tabindex="0" role="group" aria-label="${head}. Usa le frecce per leggere i valori."><em>max ${num(max)}</em>${items.map(x=>x.v===null?'<div class="none"></div>':`<div><i style="height:${x.v/max*100}%"></i></div>`).join('')}${ref?`<hr style="bottom:${ref/max*100}%">`:''}${ticks.map(([i,t])=>`<span style="left:${(i+.5)/items.length*100}%">${t}</span>`).join('')}</div>
+  <details><summary>Vedi i numeri</summary><table><tr><th>${head}</th><th>Sigarette</th></tr>${items.map(x=>`<tr><td>${x.l}</td><td>${x.v===null?'nessun dato':num(x.v)}</td></tr>`).join('')}</table></details>`;
+}
+function pick(el,i){
+  const c=charts[el.id];if(!c)return;i=Math.max(0,Math.min(c.items.length-1,i));c.sel=i;
+  [...el.querySelectorAll(':scope>div')].forEach((d,j)=>d.classList.toggle('on',j===i));
+  const x=c.items[i];$(el.id+'-r').textContent=x.v===null?x.l+': nessun dato':c.fmt(x);
+}
+document.addEventListener('pointerdown',chartPointer);document.addEventListener('pointermove',chartPointer);
+function chartPointer(e){const el=e.target.closest?.('.chart');if(!el||!charts[el.id])return;const r=el.getBoundingClientRect();pick(el,Math.floor((e.clientX-r.left)/r.width*charts[el.id].items.length))}
+document.addEventListener('keydown',e=>{const el=e.target;if(!el.classList?.contains('chart')||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();pick(el,charts[el.id].sel+(e.key==='ArrowRight'?1:-1))});
+
+function renderStats(){
+  $('periods').innerHTML=[[7,'7 giorni'],[30,'30 giorni'],[90,'90 giorni'],[365,'1 anno'],[0,'Tutto']].map(([v,l])=>`<button data-period="${v}" aria-pressed="${v===period}">${l}</button>`).join('');
+  const t=today(),g=byDay(),box=$('statBody');
+  if(!data.smokes.length){box.innerHTML='<h2>Ancora nessun dato</h2><p class="soft">Registra la prima sigaretta nella sezione Oggi: qui troverai orari, medie e andamento.</p>';return}
+  const firstDay=dayOf(data.smokes[0].ts),from=period?[shift(t,-period),firstDay].sort()[1]:firstDay,w=windowStats(from,t,g),lim=data.settings.limit,c=cigCost();
+  let h='<ul class="led" style="margin-top:0">',cmp='';
+  if(period&&firstDay<from){const p=windowStats(shift(t,-2*period),shift(t,-period-1),g);if(p.full.length>=3&&w.full.length>=3&&p.avg){const d=w.avg-p.avg;cmp=Math.abs(d)<.05?'Come nel periodo precedente':`${num(Math.abs(d))} ${d<0?'in meno':'in più'} rispetto al periodo precedente`}}
+  h+=row('Media al giorno',w.avg===null?'—':num(w.avg),cmp||(w.avg===null?'Disponibile da domani, a giornata conclusa':`Su ${w.full.length} ${w.full.length===1?'giorno concluso':'giorni conclusi'}`));
+  h+=row('Totale registrate',w.all.length,'Oggi compreso');
+  if(w.full.length>1)h+=row('Giorno minimo e massimo',Math.min(...w.per)+' – '+Math.max(...w.per));
+  if(lim&&w.full.length)h+=row('Giorni entro il limite',w.per.filter(x=>x<=lim).length+' su '+w.full.length);
+  h+=row('Intervallo tipico',dur(median(w.gaps)),'Metà delle pause è più breve, metà più lunga');
+  if(w.gaps.length)h+=row('Pausa più lunga',dur(Math.max(...w.gaps)),'Notte esclusa');
+  if(w.first!==null)h+=row('Prima sigaretta, di solito',clockOf(w.first));
+  if(w.last!==null)h+=row('Ultima sigaretta, di solito',clockOf(w.last));
+  const used=w.all.length*data.settings.gramsPerCig,eff=sum(w.all.map(smoked))*data.settings.gramsPerCig;
+  h+=row('Tabacco usato',num(used)+' g',used-eff>.05?`Stima. ${num(used-eff)} g non fumati`:'Stima');
+  if(c!==null)h+=row('Costo',eur(w.all.length*c),'Stima');
+  h+='</ul>';
+  if(w.missing)h+=`<p class="soft" style="margin-top:10px">${w.missing===1?'Un giorno senza dati è escluso':w.missing+' giorni senza dati sono esclusi'} dalle medie. Se non hai fumato, aprilo dalla sezione Oggi e segnalo.</p>`;
+  // Andamento: giorni, poi settimane, poi mesi
+  let items,unit;const val=k=>g[k]?g[k].length:data.days[k]==='zero'?0:k===t?0:null;
+  if(w.days.length<=92){unit='giorno';items=w.days.map(k=>({l:dmy(k,{weekday:'short',day:'numeric',month:'short'})+(k===t?' (in corso)':''),s:dmy(k),v:val(k)}))}
+  else{unit=w.days.length<=400?'settimana':'mese';const m=new Map();for(const k of w.days){const q=unit==='mese'?k.slice(0,7)+'-01':shift(k,-((noon(k).getDay()+6)%7));if(!m.has(q))m.set(q,[]);if(counts(k,g))m.get(q).push((g[k]||[]).length)}
+    items=[...m].map(([k,v])=>({l:unit==='mese'?dmy(k,{month:'long',year:'numeric'}):'Settimana del '+dmy(k),s:unit==='mese'?dmy(k,{month:'short',year:'2-digit'}):dmy(k),v:mean(v)}))}
+  const n=items.length,ti=n<=8?items.map((_,i)=>i):[0,1,2,3].map(i=>Math.round((n-1)*(.04+i*.306)));
+  h+=`<div style="padding-top:26px"><h2>${unit==='giorno'?'Giorno per giorno':unit==='settimana'?'Media giornaliera per settimana':'Media giornaliera per mese'}</h2>`+chart('cDays',items,{head:unit[0].toUpperCase()+unit.slice(1),ref:lim,def:lim?`Tratteggio: il tuo limite di ${lim}`:'Tocca una barra per il dettaglio',ticks:ti.map(i=>[i,n<=8&&unit==='giorno'?items[i].l.slice(0,3):items[i].s]),fmt:x=>`${x.l}: ${num(x.v)} ${cig(x.v)}`})+'</div>';
+  const hours=Array(24).fill(0);w.all.forEach(x=>hours[Math.floor(minuteOf(x.ts)/60)]++);
+  const hh=i=>p2((i+data.settings.dayStart)%24),hi=hours.map((v,i)=>({l:hh(i)+'–'+hh(i+1),v})),top=hours.indexOf(Math.max(...hours));
+  h+='<div style="padding-top:26px"><h2>A che ora fumi</h2>'+chart('cHours',hi,{head:'Ora',def:`Ora di punta ${hi[top].l}: ${hours[top]} ${cig(hours[top])}`,ticks:[0,6,12,18].map(i=>[i,hh(i)]),fmt:x=>`${x.l}: ${x.v} ${cig(x.v)}, ${num(x.v/w.all.length*100,0)}% del totale`})+'</div>';
+  if(w.full.length>=7){
+    const wd=[[],[],[],[],[],[],[]];w.full.forEach(k=>wd[(noon(k).getDay()+6)%7].push((g[k]||[]).length));
+    const names=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+    h+='<div style="padding-top:26px"><h2>Nei giorni della settimana</h2>'+chart('cWeek',wd.map((a,i)=>({l:names[i],v:mean(a),n:a.length})),{head:'Media',def:'Media per ciascun giorno',ticks:names.map((x,i)=>[i,x.slice(0,3)]),fmt:x=>`${x.l}: ${num(x.v)} in media, su ${x.n} ${x.n===1?'giorno':'giorni'}`})+'</div>';
+  }
+  const tagged=w.all.filter(x=>x.ctx);
+  h+='<div style="padding-top:26px"><h2>In quali momenti</h2>';
+  if(tagged.length){const m={};tagged.forEach(x=>m[x.ctx]=(m[x.ctx]||0)+1);const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);h+=`<p class="soft">${tagged.length} ${cig(tagged.length)} su ${w.all.length} con un momento indicato</p>`+e.map(([k,v])=>`<div class="hbar"><p><span>${k}</span><span>${v}</span></p><i style="width:${v/e[0][1]*100}%"></i></div>`).join('')}
+  else h+='<p class="soft">Dopo aver registrato, tocca “Dettagli” e scegli il momento: caffè, guida, stress. Qui vedrai quali pesano di più.</p>';
+  box.innerHTML=h+'</div>';
+}
+
+/* ---------- Scorte ---------- */
+function renderStock(){
+  const a=recentAvg();
+  $('stockList').innerHTML=Object.entries(TYPES).map(([k,ty])=>{const s=stock(k);if(!s)return row(ty.name,'—','Nessun acquisto o conteggio');
+    const per=a?a*(k==='tobacco'?data.settings.gramsPerCig:1):0;
+    const note=s.short?'Hai fumato più della scorta nota: tocca “Conta le scorte”':per?`Circa ${num(s.left/per,0)} giorni al tuo ritmo`:'Stima';
+    return row(ty.name,num(s.left,k==='tobacco'?1:0)+(k==='tobacco'?' g':''),note)}).join('');
+  const c=cigCost();
+  $('costList').innerHTML=c===null?row('Costo per sigaretta','—','Aggiungi un acquisto di tabacco'):row('Per sigaretta',eur(c),['Tabacco',unitPrice('papers')!==null?'cartine':'',unitPrice('filters')!==null?'filtri':''].filter(Boolean).join(', ')+', stima')+(a?row('Al mese, a questo ritmo',eur(c*a*365/12))+row('All’anno, a questo ritmo',eur(c*a*365)):'')+row('Speso finora',eur(sum(data.buys.map(b=>b.price))),'Acquisti registrati');
+  $('buyList').innerHTML=[...data.buys].sort((x,y)=>y.date.localeCompare(x.date)||(y.at||0)-(x.at||0)).map(b=>`<li><span>${esc(b.name||TYPES[b.type].name)}<small>${dmy(b.date,{day:'numeric',month:'short',year:'numeric'})}, ${b.name?TYPES[b.type].name.toLowerCase()+', ':''}${num(qty(b))} ${TYPES[b.type].unit}</small></span><span style="text-align:right"><b>${eur(b.price)}</b><br><button class="btn bad" style="margin-top:6px;min-height:44px;font-size:14px" data-delbuy="${b.id}">Elimina</button></span></li>`).join('')||'<li class="soft">Nessun acquisto registrato.</li>';
+}
+
+/* ---------- Dati ---------- */
+function renderData(){
+  const f=$('setForm'),s=data.settings;
+  for(const k of ['gramsPerCig','defaultPercent','dayStart','limit','openingGrams'])f.elements[k].value=s[k]??'';
+  $('backupInfo').textContent=`${data.smokes.length} ${cig(data.smokes.length)} in archivio. `+(s.lastBackup?'Ultimo backup: '+new Date(s.lastBackup).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'.':'Nessun backup esportato.');
+}
+function render(){
+  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==page;
+  for(const b of document.querySelectorAll('nav button'))b.dataset.page===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  ({oggi:renderDay,statistiche:renderStats,scorte:renderStock,dati:renderData})[page]();
+}
+
+/* ---------- Azioni ---------- */
+let toastTimer;
+function toast(text,...acts){
+  const el=$('toast');el.innerHTML='<span></span>';el.firstChild.textContent=text;
+  for(const [l,fn] of acts){const b=document.createElement('button');b.textContent=l;b.onclick=()=>{el.hidden=true;fn()};el.append(b)}
+  el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,acts.length?8000:4500);
+}
+const removeSmoke=id=>{data.smokes=data.smokes.filter(x=>x.id!==id);save()};
+function logNow(){
+  const x={id:uid(),ts:Date.now(),percent:null,note:'',ctx:''},k=dayOf(x.ts),had=data.days[k];
+  if(had==='zero')delete data.days[k];
+  data.smokes.push(x);save();navigator.vibrate?.(25);navigator.storage?.persist?.().catch(()=>{});
+  toast('Registrata alle '+time(x.ts),['Annulla',()=>removeSmoke(x.id)],['Dettagli',()=>openSmoke(x.id)]);
+}
+let editing=null,ctx='';
+function drawCtx(){$('ctx').innerHTML=CONTEXTS.map(c=>`<button type="button" data-ctx="${c}" aria-pressed="${c===ctx}">${c}</button>`).join('')}
+function openSmoke(id){
+  const x=data.smokes.find(y=>y.id===id),f=$('smokeForm').elements;editing=x?id:null;ctx=x?.ctx||'';
+  $('smokeTitle').textContent=x?'Sigaretta delle '+time(x.ts):'Aggiungi sigaretta';
+  f.when.value=x?local(x.ts):view+'T12:00';f.when.max=local(Date.now());f.percent.value=x?.percent??'';f.note.value=x?.note||'';
+  $('delSmoke').hidden=!x;drawCtx();$('smokeDlg').showModal();
+}
+$('log').onclick=()=>{if(view!==today())return openSmoke(null);const b=$('log');b.disabled=true;setTimeout(()=>b.disabled=false,700);logNow()};
+$('prev').onclick=()=>{view=shift(view,-1);render()};
+$('next').onclick=()=>{if(view<today())view=shift(view,1);render()};
+$('ctx').onclick=e=>{const b=e.target.closest('button');if(b){ctx=ctx===b.dataset.ctx?'':b.dataset.ctx;drawCtx()}};
+$('smokeForm').onsubmit=e=>{
+  e.preventDefault();const f=e.target.elements,old=data.smokes.find(x=>x.id===editing);
+  let ts=new Date(f.when.value).getTime();
+  if(!Number.isFinite(ts)||ts>Date.now())return alert('Scegli una data e un’ora non future.');
+  if(old&&f.when.value===local(old.ts))ts=old.ts; // non perdere i secondi
+  const p=f.percent.value===''?null:inRange(f.percent.value,1,100,NaN);
+  if(Number.isNaN(p)||(!f.percent.validity.valid))return alert('La percentuale va da 1 a 100, senza decimali.');
+  const v={ts,percent:p,note:f.note.value.trim(),ctx};
+  if(old)Object.assign(old,v);else data.smokes.push({id:uid(),...v});
+  const k=dayOf(ts);if(data.days[k]==='zero')delete data.days[k];
+  $('smokeDlg').close();save();
+};
+$('delSmoke').onclick=()=>{const x=data.smokes.find(y=>y.id===editing);$('smokeDlg').close();if(!x)return;removeSmoke(x.id);toast('Eliminata',['Annulla',()=>{data.smokes.push(x);save()}])};
+const qtyLabel=()=>$('qtyLabel').textContent=$('buyForm').elements.type.value==='tobacco'?'Grammi in tutto':'Pezzi in tutto';
+$('buyForm').elements.type.onchange=qtyLabel;
+$('openBuy').onclick=()=>{$('buyForm').reset();$('buyForm').elements.date.value=keyOf(new Date());qtyLabel();$('buyDlg').showModal()};
+$('buyForm').onsubmit=e=>{
+  e.preventDefault();const f=e.target.elements,t=f.type.value,q=inRange(f.qty.value,.01,1e6,null),p=inRange(f.price.value,0,1e6,null);
+  if(!isDate(f.date.value)||f.date.value>keyOf(new Date()))return alert('Scegli una data non futura.');
+  if(q===null||p===null)return alert('Scrivi quantità e prezzo.');
+  data.buys.push({id:uid(),type:t,date:f.date.value,at:Date.now(),price:p,name:f.name.value.trim(),grams:t==='tobacco'?q:0,units:t==='tobacco'?0:q});
+  $('buyDlg').close();save();toast('Acquisto salvato');
+};
+$('openCount').onclick=()=>{$('countForm').reset();$('countDlg').showModal()};
+$('countForm').onsubmit=e=>{
+  e.preventDefault();const f=e.target.elements,now=Date.now(),got=[];
+  for(const k of Object.keys(TYPES)){if(f[k].value==='')continue;const q=inRange(f[k].value,0,1e6,null);if(q===null)return alert('Scrivi quantità valide.');got.push([k,q])}
+  if(!got.length)return alert('Scrivi almeno una quantità.');
+  // Tra due punti noti il tabacco sparito diviso le sigarette dà il peso reale.
+  let real=null;const t=got.find(x=>x[0]==='tobacco'),s=stock('tobacco',now);
+  if(t&&s&&s.n>=10&&(lastCount('tobacco')||data.settings.openingGrams)){const r=(s.total-t[1])/s.n;if(r>=.05&&r<=3)real=Math.round(r*100)/100}
+  for(const [k,q] of got)data.counts.push({id:uid(),type:k,ts:now,qty:q});
+  $('countDlg').close();save();
+  if(real&&Math.abs(real-data.settings.gramsPerCig)>=.02&&confirm(`Secondo il conteggio usi ${num(real,2)} g per sigaretta, non ${num(data.settings.gramsPerCig,2)}. Aggiorno l’impostazione?`)){data.settings.gramsPerCig=real;save()}
+  toast('Conteggio salvato');
+};
+{const s=$('setForm').elements.dayStart;s.innerHTML=Array.from({length:13},(_,i)=>`<option value="${i}">${p2(i)}:00</option>`).join('')}
+$('setForm').onsubmit=e=>{
+  e.preventDefault();const f=e.target.elements,wasToday=view===today();
+  data.settings=normalize({settings:{...data.settings,gramsPerCig:f.gramsPerCig.value,defaultPercent:f.defaultPercent.value,dayStart:f.dayStart.value,limit:f.limit.value,openingGrams:f.openingGrams.value}}).settings;
+  if(wasToday||view>today())view=today();
+  save();toast('Impostazioni salvate');
+};
+function download(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+$('exportJson').onclick=()=>{data.settings.lastBackup=Date.now();download('smoke-tracker-backup-'+keyOf(new Date())+'.json',JSON.stringify(data,null,2),'application/json');save()};
+$('exportCsv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  download('smoke-tracker-'+keyOf(new Date())+'.csv','\ufeff'+[['giorno','data','ora','momento','percentuale_fumata','nota'],...data.smokes.map(x=>[dayOf(x.ts),keyOf(new Date(x.ts)),time(x.ts),x.ctx,x.percent??'',x.note])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+};
+let incoming=null;
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const v=JSON.parse(await f.text());if(!Array.isArray(v.smokes)||!Array.isArray(v.buys))throw 0;incoming=normalize(v)}catch(_){return alert('Questo file non è un backup di Smoke Tracker.')}
+  $('importText').textContent=`Il file contiene ${incoming.smokes.length} ${cig(incoming.smokes.length)} e ${incoming.buys.length} acquisti. Ora ne hai ${data.smokes.length} e ${data.buys.length}.`;$('importDlg').showModal();
+};
+$('doMerge').onclick=()=>{for(const k of ['smokes','buys','counts']){const ids=new Set(data[k].map(x=>x.id));data[k].push(...incoming[k].filter(x=>!ids.has(x.id)))}data.days={...incoming.days,...data.days};$('importDlg').close();save();toast('Backup unito ai dati attuali')};
+$('doReplace').onclick=()=>{data=incoming;$('importDlg').close();save();toast('Backup ripristinato')};
+$('wipe').onclick=()=>{if(confirm('Cancellare tutte le registrazioni, gli acquisti e le impostazioni da questo telefono? Non si può annullare.')){data=normalize(null);view=today();save();toast('Dati cancellati')}};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close' in d)b.closest('dialog').close();
+  else if(d.edit)openSmoke(d.edit);
+  else if(d.page){page=d.page;if(page==='oggi')view=today();render();scrollTo(0,0)}
+  else if(d.period){period=Number(d.period);render()}
+  else if(d.mark){data.days[view]===d.mark?delete data.days[view]:data.days[view]=d.mark;save()}
+  else if(d.delbuy){const x=data.buys.find(y=>y.id===d.delbuy);data.buys=data.buys.filter(y=>y!==x);save();toast('Acquisto eliminato',['Annulla',()=>{data.buys.push(x);save()}])}
+});
+
+/* ---------- Avvio ---------- */
+function tick(){const t=today();if(t!==lastToday){if(view===lastToday)view=t;lastToday=t}if(page==='oggi')render()}
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
-</script></body></html>
+// Scorciatoia dell'icona: registra subito e pulisce l'indirizzo, così un ricaricamento non raddoppia.
+if(new URLSearchParams(location.search).has('registra')){history.replaceState(null,'',location.pathname);logNow()}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
