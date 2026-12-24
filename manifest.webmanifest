@@ -1,0 +1,12 @@
+{
+  "name": "Smoke Tracker",
+  "short_name": "Smoke Tracker",
+  "description": "Diario personale del consumo e degli acquisti.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101319",
+  "theme_color": "#101319",
+  "lang": "it",
+  "icons": []
+}
