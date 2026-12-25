@@ -1,5 +1,5 @@
 const PREFIX='smoke-tracker-shell-';
-const CACHE=PREFIX+'v6';
+const CACHE=PREFIX+'v7';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 // Elimina solo le vecchie cache di questa app: le altre app su github.io condividono lo stesso spazio.
