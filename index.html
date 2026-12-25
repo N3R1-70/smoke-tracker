@@ -133,7 +133,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
   <div class="block"><h2>Backup</h2><p class="soft" id="backupInfo"></p>
     <div class="btns"><button class="btn main" id="exportJson">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><button class="btn" id="exportCsv">Esporta CSV</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div>
   <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono. Se cancelli i dati di Chrome li perdi: il backup è l’unica copia.</p>
-    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3.1</p></div>
+    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3.2</p></div>
 </section>
 </main>
 <nav aria-label="Sezioni"><div><button data-page="oggi">Oggi</button><button data-page="statistiche">Statistiche</button><button data-page="scorte">Scorte</button><button data-page="dati">Dati</button></div></nav>
@@ -163,8 +163,9 @@ const KEY='smoke-tracker-v1';           // stessa chiave della 0.1/0.2: lo stori
 const DAY=86400000,MIN=60000;
 const CONTEXTS=['Caffè','Dopo pasto','Lavoro','Guida','Telefono','Stress','Noia','Compagnia','Alcol'];
 const TYPES={tobacco:{name:'Tabacco',unit:'g'},papers:{name:'Cartine',unit:'pezzi'},filters:{name:'Filtri',unit:'pezzi'}};
-// Prezzo di listino dal 14 ottobre 2026; dopo il primo acquisto vale l'ultimo prezzo pagato.
-const PRESET={type:'tobacco',name:'Pueblo Classic',grams:30,price:8.2};
+// Prodotti abituali. price è solo il punto di partenza: dopo il primo acquisto vale l'ultimo prezzo pagato.
+// Pueblo: listino dal 14 ottobre 2026. Gizeh e Smoking: nessun prezzo certo, si scrive la prima volta.
+const PRESETS={tobacco:{name:'Pueblo Classic',qty:30,price:8.2,label:'Pueblo Classic 30 g',other:'Altro tabacco'},papers:{name:'Gizeh Fine',qty:100,price:null,label:'Gizeh Fine 100',other:'Altre cartine'},filters:{name:'Smoking Slim Long 6×22 mm',qty:120,price:null,label:'Smoking Slim Long 120',other:'Altri filtri'}};
 const DEFAULTS={openingGrams:0,defaultPercent:100,gramsPerCig:.5,dayStart:5,limit:null,lastBackup:null};
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -411,19 +412,22 @@ $('smokeForm').onsubmit=e=>{
 $('delSmoke').onclick=()=>{const x=data.smokes.find(y=>y.id===editing);$('smokeDlg').close();if(!x)return;removeSmoke(x.id);toast('Eliminata',['Annulla',()=>{data.smokes.push(x);save()}])};
 const qtyLabel=()=>$('qtyLabel').textContent=$('buyForm').elements.type.value==='tobacco'?'Grammi in tutto':'Pezzi in tutto';
 let preset=true;
-function drawPresets(){$('presets').hidden=$('buyForm').elements.type.value!==PRESET.type;$('presets').innerHTML=[[1,`${PRESET.name} ${PRESET.grams} g`],[0,'Altro tabacco']].map(([v,l])=>`<button type="button" data-preset="${v}" aria-pressed="${preset===!!v}">${l}</button>`).join('')}
+const curPreset=()=>PRESETS[$('buyForm').elements.type.value];
+function drawPresets(){const p=curPreset();$('presets').hidden=!p;$('presets').innerHTML=p?[[1,p.label],[0,p.other]].map(([v,l])=>`<button type="button" data-preset="${v}" aria-pressed="${preset===!!v}">${l}</button>`).join(''):''}
 function fillPreset(on){
-  const f=$('buyForm').elements;preset=on;
-  const last=data.buys.filter(b=>b.type===PRESET.type&&b.name===PRESET.name&&b.grams===PRESET.grams).sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);
-  f.name.value=on?PRESET.name:'';f.qty.value=on?PRESET.grams:'';f.price.value=on?(last?last.price:PRESET.price).toFixed(2):'';drawPresets();
+  const f=$('buyForm').elements,type=f.type.value,p=curPreset();preset=on=on&&!!p;
+  const last=on&&data.buys.filter(b=>b.type===type&&b.name===p.name&&qty(b)===p.qty).sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);
+  const price=on?(last?last.price:p.price):null;
+  f.name.value=on?p.name:'';f.qty.value=on?p.qty:'';f.price.value=price===null?'':price.toFixed(2);drawPresets();
 }
 $('presets').onclick=e=>{const b=e.target.closest('button');if(b)fillPreset(b.dataset.preset==='1')};
-$('buyForm').elements.type.onchange=e=>{qtyLabel();fillPreset(e.target.value===PRESET.type)};
+$('buyForm').elements.type.onchange=()=>{qtyLabel();fillPreset(true)};
 $('openBuy').onclick=()=>{$('buyForm').reset();$('buyForm').elements.date.value=keyOf(new Date());qtyLabel();fillPreset(true);$('buyDlg').showModal()};
 $('buyForm').onsubmit=e=>{
   e.preventDefault();const f=e.target.elements,t=f.type.value,q=inRange(f.qty.value,.01,1e6,null),p=inRange(f.price.value,0,1e6,null);
   if(!isDate(f.date.value)||f.date.value>keyOf(new Date()))return alert('Scegli una data non futura.');
-  if(q===null||p===null)return alert('Scrivi quantità e prezzo.');
+  if(q===null)return alert('Scrivi la quantità.');
+  if(p===null){f.price.focus();return alert('Scrivi il prezzo.')}
   data.buys.push({id:uid(),type:t,date:f.date.value,at:Date.now(),price:p,name:f.name.value.trim(),grams:t==='tobacco'?q:0,units:t==='tobacco'?0:q});
   $('buyDlg').close();save();toast('Acquisto salvato');
 };
