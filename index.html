@@ -123,7 +123,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
 <section id="dati" hidden>
   <div class="block"><h2>Impostazioni</h2>
     <form id="setForm">
-      <label>Tabacco per sigaretta (g)<small>Pesa 10 sigarette e dividi per 10, oppure usa “Conta le scorte”.</small><input name="gramsPerCig" type="number" inputmode="decimal" min="0.05" max="3" step="0.01" required></label>
+      <label>Tabacco per sigaretta (g)<small>Solo tabacco: pesa 10 sigarette, togli il peso di 10 cartine e 10 filtri, dividi per 10. Oppure usa “Conta le scorte”.</small><input name="gramsPerCig" type="number" inputmode="decimal" min="0.05" max="3" step="0.01" required></label>
       <label>Quanto ne fumi di solito (%)<small>Vale per le sigarette senza percentuale.</small><input name="defaultPercent" type="number" inputmode="numeric" min="1" max="100" required></label>
       <label>La giornata inizia alle<small>Una sigaretta prima di quest’ora conta per il giorno precedente.</small><select name="dayStart"></select></label>
       <label>Limite giornaliero<small>Facoltativo. Lascia vuoto per non usarlo.</small><input name="limit" type="number" inputmode="numeric" min="1" max="200"></label>
@@ -133,7 +133,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
   <div class="block"><h2>Backup</h2><p class="soft" id="backupInfo"></p>
     <div class="btns"><button class="btn main" id="exportJson">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><button class="btn" id="exportCsv">Esporta CSV</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div>
   <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono. Se cancelli i dati di Chrome li perdi: il backup è l’unica copia.</p>
-    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3.3</p></div>
+    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3.4</p></div>
 </section>
 </main>
 <nav aria-label="Sezioni"><div><button data-page="oggi">Oggi</button><button data-page="statistiche">Statistiche</button><button data-page="scorte">Scorte</button><button data-page="dati">Dati</button></div></nav>
@@ -147,6 +147,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
 <dialog id="buyDlg"><form id="buyForm" novalidate><h2>Aggiungi acquisto</h2>
   <label>Cosa<select name="type"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option></select></label>
   <div class="chips" id="presets" role="group" aria-label="Prodotto"></div>
+  <p class="soft" id="presetInfo" style="margin-top:6px"></p>
   <label>Marca o descrizione<input name="name" maxlength="80" autocomplete="off"></label>
   <div class="two"><label><span id="qtyLabel"></span><input name="qty" type="number" inputmode="decimal" min="0" step="any"></label><label>Prezzo totale (€)<input name="price" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
   <label>Data<input name="date" type="date" required></label>
@@ -165,7 +166,7 @@ const CONTEXTS=['Caffè','Dopo pasto','Lavoro','Guida','Telefono','Stress','Noia
 const TYPES={tobacco:{name:'Tabacco',unit:'g'},papers:{name:'Cartine',unit:'pezzi'},filters:{name:'Filtri',unit:'pezzi'}};
 // Prodotti abituali. price è solo il punto di partenza: dopo il primo acquisto vale l'ultimo prezzo pagato.
 // Pueblo: listino dal 14 ottobre 2026. Gizeh e Smoking: nessun prezzo certo, si scrive la prima volta.
-const PRESETS={tobacco:{name:'Pueblo Classic',qty:30,price:8.2,label:'Pueblo Classic 30 g',other:'Altro tabacco'},papers:{name:'Gizeh Fine',qty:100,price:null,label:'Gizeh Fine 100',other:'Altre cartine'},filters:{name:'Smoking Slim Long 6×22 mm',qty:120,price:null,label:'Smoking Slim Long 120',other:'Altri filtri'}};
+const PRESETS={tobacco:{name:'Pueblo Classic',qty:30,price:8.2,label:'Pueblo Classic 30 g',other:'Altro tabacco'},papers:{name:'Gizeh Fine Doppia Magnetica',old:'Gizeh Fine',info:'35,8 × 68 mm, 18,5 g/m², canapa e lino, combustione media, angoli tagliati',qty:100,price:null,label:'Gizeh Fine 100',other:'Altre cartine'},filters:{name:'Smoking Slim Long 6×22 mm',info:'Diametro 6 mm, lunghezza 22 mm, acetato',qty:120,price:null,label:'Smoking Slim Long 120',other:'Altri filtri'}};
 const DEFAULTS={openingGrams:0,defaultPercent:100,gramsPerCig:.5,dayStart:5,limit:null,lastBackup:null};
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -413,10 +414,10 @@ $('delSmoke').onclick=()=>{const x=data.smokes.find(y=>y.id===editing);$('smokeD
 const qtyLabel=()=>$('qtyLabel').textContent=$('buyForm').elements.type.value==='tobacco'?'Grammi in tutto':'Pezzi in tutto';
 let preset=true;
 const curPreset=()=>PRESETS[$('buyForm').elements.type.value];
-function drawPresets(){const p=curPreset();$('presets').hidden=!p;$('presets').innerHTML=p?[[1,p.label],[0,p.other]].map(([v,l])=>`<button type="button" data-preset="${v}" aria-pressed="${preset===!!v}">${l}</button>`).join(''):''}
+function drawPresets(){const p=curPreset();$('presetInfo').textContent=p&&preset&&p.info||'';$('presets').hidden=!p;$('presets').innerHTML=p?[[1,p.label],[0,p.other]].map(([v,l])=>`<button type="button" data-preset="${v}" aria-pressed="${preset===!!v}">${l}</button>`).join(''):''}
 function fillPreset(on){
   const f=$('buyForm').elements,type=f.type.value,p=curPreset();preset=on=on&&!!p;
-  const last=on&&data.buys.filter(b=>b.type===type&&b.name===p.name&&qty(b)===p.qty).sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);
+  const last=on&&data.buys.filter(b=>b.type===type&&(b.name===p.name||b.name===p.old)&&qty(b)===p.qty).sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);
   const price=on?(last?last.price:p.price):null;
   f.name.value=on?p.name:'';f.qty.value=on?p.qty:'';f.price.value=price===null?'':price.toFixed(2);drawPresets();
 }
