@@ -43,6 +43,9 @@ main{max-width:680px;margin:auto;padding-bottom:calc(84px + env(safe-area-inset-
 .lane span:first-of-type{transform:none}.lane span:last-of-type{transform:translateX(-100%)}
 .log{display:block;width:100%;min-height:60px;border:0;border-radius:6px;background:#fff;color:#17338f;font-weight:700;font-size:19px}
 .log:active{background:#dfe6ff}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.quick button{min-height:48px;border:1px solid #ffffffb0;border-radius:6px;background:transparent;color:#fff;font-weight:600}
+.quick button:active{background:#ffffff2e}
 .facts{padding-top:6px}
 section>.block{padding:22px 20px 0}
 h2{font-size:25px;line-height:1.15;margin-bottom:4px}
@@ -106,6 +109,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
     <div class="head"><div><div class="big" id="count">0</div><p id="countLabel"></p></div><div class="since" id="sinceBox"><div class="display" id="since"></div><p>dall’ultima</p></div></div>
     <div class="lane" id="lane" role="img"></div>
     <button class="log" id="log"></button>
+    <div class="quick" id="quick"><button data-log="pack">Dal pacchetto</button><button data-log="gift">Offerta</button></div>
   </div>
   <div class="warn" id="backupHint" hidden></div>
   <div class="pad facts"><ul class="led" id="facts" style="border-top:0;margin-top:0"></ul></div>
@@ -133,19 +137,20 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
   <div class="block"><h2>Backup</h2><p class="soft" id="backupInfo"></p>
     <div class="btns"><button class="btn main" id="exportJson">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><button class="btn" id="exportCsv">Esporta CSV</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div>
   <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono. Se cancelli i dati di Chrome li perdi: il backup è l’unica copia.</p>
-    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.3.4</p></div>
+    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.4.0</p></div>
 </section>
 </main>
 <nav aria-label="Sezioni"><div><button data-page="oggi">Oggi</button><button data-page="statistiche">Statistiche</button><button data-page="scorte">Scorte</button><button data-page="dati">Dati</button></div></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="smokeDlg"><form id="smokeForm" novalidate><h2 id="smokeTitle"></h2>
   <label>Data e ora<input name="when" type="datetime-local" required></label>
+  <label id="kindLabel">Che sigaretta?</label><div class="chips" id="kind" role="group" aria-labelledby="kindLabel"></div>
   <label id="ctxLabel">In che momento?</label><div class="chips" id="ctx" role="group" aria-labelledby="ctxLabel"></div>
   <label>Percentuale fumata<small>Lascia vuoto se non vuoi indicarla.</small><input name="percent" type="number" inputmode="numeric" min="1" max="100"></label>
   <label>Nota<input name="note" maxlength="200" autocomplete="off"></label>
   <div class="btns"><button class="btn main">Salva</button><button class="btn" type="button" data-close>Chiudi</button><button class="btn bad" type="button" id="delSmoke">Elimina</button></div></form></dialog>
 <dialog id="buyDlg"><form id="buyForm" novalidate><h2>Aggiungi acquisto</h2>
-  <label>Cosa<select name="type"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option></select></label>
+  <label>Cosa<select name="type"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option><option value="packs">Pacchetto di sigarette</option></select></label>
   <div class="chips" id="presets" role="group" aria-label="Prodotto"></div>
   <p class="soft" id="presetInfo" style="margin-top:6px"></p>
   <label>Marca o descrizione<input name="name" maxlength="80" autocomplete="off"></label>
@@ -155,6 +160,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
 <dialog id="countDlg"><form id="countForm" novalidate><h2>Conta le scorte</h2><p class="soft">Scrivi quanto hai davvero in questo momento. Le stime ripartono da qui. Lascia vuoto ciò che non hai contato.</p>
   <label>Tabacco (g)<input name="tobacco" type="number" inputmode="decimal" min="0" step="any"></label>
   <div class="two"><label>Cartine<input name="papers" type="number" inputmode="numeric" min="0"></label><label>Filtri<input name="filters" type="number" inputmode="numeric" min="0"></label></div>
+  <label>Sigarette pronte nel pacchetto<input name="packs" type="number" inputmode="numeric" min="0"></label>
   <div class="btns"><button class="btn main">Salva conteggio</button><button class="btn" type="button" data-close>Chiudi</button></div></form></dialog>
 <dialog id="importDlg"><h2>Importa backup</h2><p id="importText"></p><div class="btns"><button class="btn main" id="doMerge">Unisci ai dati attuali</button><button class="btn bad" id="doReplace">Sostituisci tutto</button><button class="btn" data-close>Annulla</button></div></dialog>
 <script>
@@ -163,7 +169,10 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
 const KEY='smoke-tracker-v1';           // stessa chiave della 0.1/0.2: lo storico resta valido
 const DAY=86400000,MIN=60000;
 const CONTEXTS=['Caffè','Dopo pasto','Lavoro','Guida','Telefono','Stress','Noia','Compagnia','Alcol'];
-const TYPES={tobacco:{name:'Tabacco',unit:'g'},papers:{name:'Cartine',unit:'pezzi'},filters:{name:'Filtri',unit:'pezzi'}};
+const TYPES={tobacco:{name:'Tabacco',unit:'g'},papers:{name:'Cartine',unit:'pezzi'},filters:{name:'Filtri',unit:'pezzi'},packs:{name:'Sigarette pronte',unit:'sigarette'}};
+// Tipo di sigaretta. Solo le rollate consumano tabacco, cartine e filtri; le offerte non costano.
+const KINDS={roll:'Rollata',pack:'Dal pacchetto',gift:'Offerta'};
+const kindFor=type=>type==='packs'?'pack':'roll';
 // Prodotti abituali. price è solo il punto di partenza: dopo il primo acquisto vale l'ultimo prezzo pagato.
 // Pueblo: listino dal 14 ottobre 2026. Gizeh e Smoking: nessun prezzo certo, si scrive la prima volta.
 const PRESETS={tobacco:{name:'Pueblo Classic',qty:30,price:8.2,label:'Pueblo Classic 30 g',other:'Altro tabacco'},papers:{name:'Gizeh Fine Doppia Magnetica',old:'Gizeh Fine',info:'35,8 × 68 mm, 18,5 g/m², canapa e lino, combustione media, angoli tagliati',qty:100,price:null,label:'Gizeh Fine 100',other:'Altre cartine'},filters:{name:'Smoking Slim Long 6×22 mm',info:'Diametro 6 mm, lunghezza 22 mm, acetato',qty:120,price:null,label:'Smoking Slim Long 120',other:'Altri filtri'}};
@@ -183,7 +192,7 @@ function normalize(raw){
   const s=raw.settings||{},days={};
   for(const [k,v] of Object.entries(raw.days||{}))if(isDate(k)&&(v==='zero'||v==='skip'))days[k]=v;
   return {
-    smokes:list(raw.smokes).filter(x=>Number.isFinite(x.ts)&&x.ts>0).map(x=>({id:id(x.id),ts:x.ts,percent:inRange(x.percent,1,100,null),note:String(x.note||'').slice(0,200),ctx:CONTEXTS.includes(x.ctx)?x.ctx:''})).sort((a,b)=>a.ts-b.ts),
+    smokes:list(raw.smokes).filter(x=>Number.isFinite(x.ts)&&x.ts>0).map(x=>({id:id(x.id),ts:x.ts,percent:inRange(x.percent,1,100,null),note:String(x.note||'').slice(0,200),ctx:CONTEXTS.includes(x.ctx)?x.ctx:'',kind:Object.hasOwn(KINDS,x.kind)?x.kind:'roll'})).sort((a,b)=>a.ts-b.ts),
     buys:list(raw.buys).filter(x=>TYPES[x.type]&&isDate(x.date)).map(x=>({id:id(x.id),type:x.type,date:x.date,at:Number.isFinite(x.at)?x.at:null,price:inRange(x.price,0,1e6,0),name:String(x.name||'').slice(0,80),grams:inRange(x.grams,0,1e6,0),units:inRange(x.units,0,1e6,0)})),
     counts:list(raw.counts).filter(x=>TYPES[x.type]&&Number.isFinite(x.ts)&&inRange(x.qty,0,1e6,-1)>=0).map(x=>({id:id(x.id),type:x.type,ts:x.ts,qty:Number(x.qty)})),
     days,
@@ -225,6 +234,11 @@ const smoked=x=>(x.percent??data.settings.defaultPercent)/100;
 const qty=b=>b.type==='tobacco'?b.grams:b.units;
 function unitPrice(type){const b=data.buys.filter(x=>x.type===type&&qty(x)>0);const q=sum(b.map(qty));return q?sum(b.map(x=>x.price))/q:null}
 function cigCost(){const t=unitPrice('tobacco');return t===null?null:t*data.settings.gramsPerCig+(unitPrice('papers')??0)+(unitPrice('filters')??0)}
+const costOf=x=>x.kind==='gift'?0:x.kind==='pack'?unitPrice('packs'):cigCost();
+// Somma i costi noti; null se non se ne conosce nessuno. missing = sigarette senza prezzo.
+function costSum(l){const c=l.map(costOf),k=c.filter(v=>v!==null);return{total:k.length?sum(k):null,missing:c.length-k.length}}
+const costNote=c=>c.missing?`Stima. Manca il prezzo di ${c.missing} ${cig(c.missing)}`:'Stima';
+const rolled=l=>l.filter(x=>x.kind==='roll');
 const lastCount=type=>data.counts.filter(c=>c.type===type).sort((a,b)=>b.ts-a.ts)[0]||null;
 // Scorta = punto di partenza + acquisti successivi - sigarette successive. Una sigaretta consuma
 // tutto il tabacco rollato, anche se ne fumi metà.
@@ -234,7 +248,7 @@ function stock(type,now=Date.now()){
   let start,from,used;
   if(c){start=c.qty;from=c.ts;used=buys.filter(b=>{const k=keyOf(new Date(c.ts));return b.date>k||(b.date===k&&(b.at??noon(b.date).getTime())>c.ts)})}
   else{start=open;used=buys;from=open?0:Math.min(...buys.map(b=>new Date(b.date+'T00:00:00').getTime()))}
-  const n=data.smokes.filter(x=>x.ts>from&&x.ts<=now).length;
+  const n=data.smokes.filter(x=>x.kind===kindFor(type)&&x.ts>from&&x.ts<=now).length;
   const total=start+sum(used.map(qty)),left=total-n*(type==='tobacco'?data.settings.gramsPerCig:1);
   return{left:Math.max(0,left),short:left<-1e-9,n,total};
 }
@@ -245,7 +259,8 @@ function windowStats(from,to,g=byDay()){
   const done=full.filter(k=>g[k]).map(k=>g[k]);
   return{days,full,all,per,avg:mean(per),gaps,first:median(lists.map(l=>minuteOf(l[0].ts))),last:median(done.map(l=>minuteOf(l.at(-1).ts))),missing:days.filter(k=>k<today()&&!g[k]&&!data.days[k]).length};
 }
-function recentAvg(){const t=today();return windowStats(shift(t,-30),t).avg}
+// Ultimi 30 giorni conclusi: quanti giorni validi e quali sigarette.
+function recent(){const t=today(),g=byDay(),w=windowStats(shift(t,-30),t,g);return{days:w.full.length,list:w.full.flatMap(k=>g[k]||[])}}
 
 /* ---------- Testi ---------- */
 const num=(n,d=1)=>Number(n).toLocaleString('it-IT',{maximumFractionDigits:d});
@@ -271,18 +286,20 @@ function renderDay(){
   const now=isT?minuteOf(Date.now())/14.4:100;
   $('lane').innerHTML=(isT?`<u style="left:${now}%"></u>`:'')+l.map(x=>`<i style="left:${minuteOf(x.ts)/14.4}%"></i>`).join('')+[0,6,12,18,24].map(h=>`<span style="left:${h/.24}%">${p2((h+start)%24)}</span>`).join('');
   $('lane').setAttribute('aria-label',l.length?'Orari: '+l.map(x=>time(x.ts)).join(', '):'Nessuna sigaretta registrata');
-  $('log').textContent=isT?'Registra sigaretta':'Aggiungi a questo giorno';
-  const f=[],gaps=gapsOf(l),c=cigCost();
+  $('log').textContent=isT?'Registra rollata':'Aggiungi a questo giorno';
+  $('quick').hidden=!isT;
+  const f=[],gaps=gapsOf(l),c=costSum(l),rl=rolled(l).length;
   if(isT){
     const past=windowStats(shift(t,-30),shift(t,-1),g).full;
     if(past.length>=3){const m=minuteOf(Date.now()),u=mean(past.map(k=>(g[k]||[]).filter(x=>minuteOf(x.ts)<=m).length));f.push(row('Di solito a quest’ora',num(u),`Media di ${past.length} giorni`))}
     const y=shift(t,-1);if(g[y]||data.days[y]==='zero')f.push(row('Ieri in tutto',(g[y]||[]).length));
   }
   if(gaps.length){f.push(row('Intervallo medio',dur(mean(gaps))));f.push(row('Pausa più lunga',dur(Math.max(...gaps))))}
-  if(l.length){f.push(row('Tabacco usato',num(l.length*data.settings.gramsPerCig)+' g','Stima'));if(c!==null)f.push(row('Costo',eur(l.length*c),'Stima'))}
+  if(rl)f.push(row('Tabacco usato',num(rl*data.settings.gramsPerCig)+' g','Stima'));
+  if(l.length&&c.total!==null)f.push(row('Costo',eur(c.total),costNote(c)));
   $('facts').innerHTML=f.join('');
-  $('dayList').innerHTML=[...l].reverse().map(x=>`<button class="row" data-edit="${x.id}"><span class="display">${time(x.ts)}</span><span class="mid">${esc([x.ctx,x.percent?x.percent+'% fumata':'',x.note].filter(Boolean).join(', '))}</span><span class="edit">Modifica</span></button>`).join('')
-    ||`<p class="soft">${data.days[view]==='zero'?'Giorno segnato senza sigarette: conta come zero nelle medie.':isT?'Ancora niente oggi. Tocca “Registra sigaretta” quando ne accendi una.':'Nessun dato: questo giorno non entra nelle medie.'}</p>`;
+  $('dayList').innerHTML=[...l].reverse().map(x=>`<button class="row" data-edit="${x.id}"><span class="display">${time(x.ts)}</span><span class="mid">${esc([x.kind==='roll'?'':KINDS[x.kind],x.ctx,x.percent?x.percent+'% fumata':'',x.note].filter(Boolean).join(', '))}</span><span class="edit">Modifica</span></button>`).join('')
+    ||`<p class="soft">${data.days[view]==='zero'?'Giorno segnato senza sigarette: conta come zero nelle medie.':isT?'Ancora niente oggi. Tocca il pulsante giusto quando ne accendi una.':'Nessun dato: questo giorno non entra nelle medie.'}</p>`;
   const m=data.days[view];
   $('dayMarks').innerHTML=(!isT&&!l.length?`<button class="btn" data-mark="zero">${m==='zero'?'Togli “non ho fumato”':'Non ho fumato'}</button>`:'')+(l.length?`<button class="btn" data-mark="skip">${m==='skip'?'Rimetti nelle medie':'Giorno incompleto: escludi dalle medie'}</button>`:'');
   const lb=data.settings.lastBackup,old=data.smokes.length>=30&&(!lb||Date.now()-lb>14*DAY);
@@ -310,7 +327,7 @@ function renderStats(){
   $('periods').innerHTML=[[7,'7 giorni'],[30,'30 giorni'],[90,'90 giorni'],[365,'1 anno'],[0,'Tutto']].map(([v,l])=>`<button data-period="${v}" aria-pressed="${v===period}">${l}</button>`).join('');
   const t=today(),g=byDay(),box=$('statBody');
   if(!data.smokes.length){box.innerHTML='<h2>Ancora nessun dato</h2><p class="soft">Registra la prima sigaretta nella sezione Oggi: qui troverai orari, medie e andamento.</p>';return}
-  const firstDay=dayOf(data.smokes[0].ts),from=period?[shift(t,-period),firstDay].sort()[1]:firstDay,w=windowStats(from,t,g),lim=data.settings.limit,c=cigCost();
+  const firstDay=dayOf(data.smokes[0].ts),from=period?[shift(t,-period),firstDay].sort()[1]:firstDay,w=windowStats(from,t,g),lim=data.settings.limit,c=costSum(w.all),rl=rolled(w.all);
   let h='<ul class="led" style="margin-top:0">',cmp='';
   if(period&&firstDay<from){const p=windowStats(shift(t,-2*period),shift(t,-period-1),g);if(p.full.length>=3&&w.full.length>=3&&p.avg){const d=w.avg-p.avg;cmp=Math.abs(d)<.05?'Come nel periodo precedente':`${num(Math.abs(d))} ${d<0?'in meno':'in più'} rispetto al periodo precedente`}}
   h+=row('Media al giorno',w.avg===null?'—':num(w.avg),cmp||(w.avg===null?'Disponibile da domani, a giornata conclusa':`Su ${w.full.length} ${w.full.length===1?'giorno concluso':'giorni conclusi'}`));
@@ -321,9 +338,9 @@ function renderStats(){
   if(w.gaps.length)h+=row('Pausa più lunga',dur(Math.max(...w.gaps)),'Notte esclusa');
   if(w.first!==null)h+=row('Prima sigaretta, di solito',clockOf(w.first));
   if(w.last!==null)h+=row('Ultima sigaretta, di solito',clockOf(w.last));
-  const used=w.all.length*data.settings.gramsPerCig,eff=sum(w.all.map(smoked))*data.settings.gramsPerCig;
-  h+=row('Tabacco usato',num(used)+' g',used-eff>.05?`Stima. ${num(used-eff)} g non fumati`:'Stima');
-  if(c!==null)h+=row('Costo',eur(w.all.length*c),'Stima');
+  const used=rl.length*data.settings.gramsPerCig,eff=sum(rl.map(smoked))*data.settings.gramsPerCig;
+  if(rl.length)h+=row('Tabacco usato',num(used)+' g',used-eff>.05?`Stima. ${num(used-eff)} g non fumati`:'Stima');
+  if(c.total!==null)h+=row('Costo',eur(c.total),costNote(c));
   h+='</ul>';
   if(w.missing)h+=`<p class="soft" style="margin-top:10px">${w.missing===1?'Un giorno senza dati è escluso':w.missing+' giorni senza dati sono esclusi'} dalle medie. Se non hai fumato, aprilo dalla sezione Oggi e segnalo.</p>`;
   // Andamento: giorni, poi settimane, poi mesi
@@ -341,6 +358,10 @@ function renderStats(){
     const names=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
     h+='<div style="padding-top:26px"><h2>Nei giorni della settimana</h2>'+chart('cWeek',wd.map((a,i)=>({l:names[i],v:mean(a),n:a.length})),{head:'Media',def:'Media per ciascun giorno',ticks:names.map((x,i)=>[i,x.slice(0,3)]),fmt:x=>`${x.l}: ${num(x.v)} in media, su ${x.n} ${x.n===1?'giorno':'giorni'}`})+'</div>';
   }
+  if(rl.length<w.all.length){
+    const e=Object.keys(KINDS).map(k=>[KINDS[k],w.all.filter(x=>x.kind===k).length]),m=Math.max(...e.map(x=>x[1]));
+    h+='<div style="padding-top:26px"><h2>Di che tipo</h2>'+e.filter(x=>x[1]).map(([k,v])=>`<div class="hbar"><p><span>${k}</span><span>${v}</span></p><i style="width:${v/m*100}%"></i></div>`).join('')+'</div>';
+  }
   const tagged=w.all.filter(x=>x.ctx);
   h+='<div style="padding-top:26px"><h2>In quali momenti</h2>';
   if(tagged.length){const m={};tagged.forEach(x=>m[x.ctx]=(m[x.ctx]||0)+1);const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);h+=`<p class="soft">${tagged.length} ${cig(tagged.length)} su ${w.all.length} con un momento indicato</p>`+e.map(([k,v])=>`<div class="hbar"><p><span>${k}</span><span>${v}</span></p><i style="width:${v/e[0][1]*100}%"></i></div>`).join('')}
@@ -350,13 +371,13 @@ function renderStats(){
 
 /* ---------- Scorte ---------- */
 function renderStock(){
-  const a=recentAvg();
-  $('stockList').innerHTML=Object.entries(TYPES).map(([k,ty])=>{const s=stock(k);if(!s)return row(ty.name,'—','Nessun acquisto o conteggio');
-    const per=a?a*(k==='tobacco'?data.settings.gramsPerCig:1):0;
+  const a=recent(),rate=k=>a.days?a.list.filter(x=>x.kind===k).length/a.days:0;
+  $('stockList').innerHTML=Object.entries(TYPES).map(([k,ty])=>{const s=stock(k);if(!s)return k==='packs'?'':row(ty.name,'—','Nessun acquisto o conteggio');
+    const per=rate(kindFor(k))*(k==='tobacco'?data.settings.gramsPerCig:1);
     const note=s.short?'Hai fumato più della scorta nota: tocca “Conta le scorte”':per?`Circa ${num(s.left/per,0)} giorni al tuo ritmo`:'Stima';
     return row(ty.name,num(s.left,k==='tobacco'?1:0)+(k==='tobacco'?' g':''),note)}).join('');
-  const c=cigCost();
-  $('costList').innerHTML=c===null?row('Costo per sigaretta','—','Aggiungi un acquisto di tabacco'):row('Per sigaretta',eur(c),['Tabacco',unitPrice('papers')!==null?'cartine':'',unitPrice('filters')!==null?'filtri':''].filter(Boolean).join(', ')+', stima')+(a?row('Al mese, a questo ritmo',eur(c*a*365/12))+row('All’anno, a questo ritmo',eur(c*a*365)):'')+row('Speso finora',eur(sum(data.buys.map(b=>b.price))),'Acquisti registrati');
+  const c=cigCost(),pk=unitPrice('packs'),rc=costSum(a.list),day=a.days&&rc.total!==null?rc.total/a.days:null;
+  $('costList').innerHTML=(c===null?row('Per rollata','—','Aggiungi un acquisto di tabacco'):row('Per rollata',eur(c),['Tabacco',unitPrice('papers')!==null?'cartine':'',unitPrice('filters')!==null?'filtri':''].filter(Boolean).join(', ')+', stima'))+(pk===null?'':row('Per sigaretta del pacchetto',eur(pk),'Prezzo medio'))+(day===null?'':row('Al mese, a questo ritmo',eur(day*365/12),costNote(rc))+row('All’anno, a questo ritmo',eur(day*365)))+row('Speso finora',eur(sum(data.buys.map(b=>b.price))),'Acquisti registrati');
   $('buyList').innerHTML=[...data.buys].sort((x,y)=>y.date.localeCompare(x.date)||(y.at||0)-(x.at||0)).map(b=>`<li><span>${esc(b.name||TYPES[b.type].name)}<small>${dmy(b.date,{day:'numeric',month:'short',year:'numeric'})}, ${b.name?TYPES[b.type].name.toLowerCase()+', ':''}${num(qty(b))} ${TYPES[b.type].unit}</small></span><span style="text-align:right"><b>${eur(b.price)}</b><br><button class="btn bad" style="margin-top:6px;min-height:44px;font-size:14px" data-delbuy="${b.id}">Elimina</button></span></li>`).join('')||'<li class="soft">Nessun acquisto registrato.</li>';
 }
 
@@ -380,21 +401,24 @@ function toast(text,...acts){
   el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,acts.length?8000:4500);
 }
 const removeSmoke=id=>{data.smokes=data.smokes.filter(x=>x.id!==id);save()};
-function logNow(){
-  const x={id:uid(),ts:Date.now(),percent:null,note:'',ctx:''},k=dayOf(x.ts),had=data.days[k];
+function logNow(kind='roll'){
+  const x={id:uid(),ts:Date.now(),percent:null,note:'',ctx:'',kind},k=dayOf(x.ts),had=data.days[k];
   if(had==='zero')delete data.days[k];
   data.smokes.push(x);save();navigator.vibrate?.(25);navigator.storage?.persist?.().catch(()=>{});
-  toast('Registrata alle '+time(x.ts),['Annulla',()=>removeSmoke(x.id)],['Dettagli',()=>openSmoke(x.id)]);
+  toast((kind==='roll'?'Registrata':KINDS[kind]+', registrata')+' alle '+time(x.ts),['Annulla',()=>removeSmoke(x.id)],['Dettagli',()=>openSmoke(x.id)]);
 }
-let editing=null,ctx='';
+let editing=null,ctx='',kind='roll';
+function drawKind(){$('kind').innerHTML=Object.entries(KINDS).map(([k,l])=>`<button type="button" data-kind="${k}" aria-pressed="${k===kind}">${l}</button>`).join('')}
+$('kind').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.kind;drawKind()}};
 function drawCtx(){$('ctx').innerHTML=CONTEXTS.map(c=>`<button type="button" data-ctx="${c}" aria-pressed="${c===ctx}">${c}</button>`).join('')}
 function openSmoke(id){
-  const x=data.smokes.find(y=>y.id===id),f=$('smokeForm').elements;editing=x?id:null;ctx=x?.ctx||'';
+  const x=data.smokes.find(y=>y.id===id),f=$('smokeForm').elements;editing=x?id:null;ctx=x?.ctx||'';kind=x?.kind||'roll';drawKind();
   $('smokeTitle').textContent=x?'Sigaretta delle '+time(x.ts):'Aggiungi sigaretta';
   f.when.value=x?local(x.ts):view+'T12:00';f.when.max=local(Date.now());f.percent.value=x?.percent??'';f.note.value=x?.note||'';
   $('delSmoke').hidden=!x;drawCtx();$('smokeDlg').showModal();
 }
 $('log').onclick=()=>{if(view!==today())return openSmoke(null);const b=$('log');b.disabled=true;setTimeout(()=>b.disabled=false,700);logNow()};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const all=[...$('quick').children];all.forEach(x=>x.disabled=true);setTimeout(()=>all.forEach(x=>x.disabled=false),700);logNow(b.dataset.log)};
 $('prev').onclick=()=>{view=shift(view,-1);render()};
 $('next').onclick=()=>{if(view<today())view=shift(view,1);render()};
 $('ctx').onclick=e=>{const b=e.target.closest('button');if(b){ctx=ctx===b.dataset.ctx?'':b.dataset.ctx;drawCtx()}};
@@ -405,7 +429,7 @@ $('smokeForm').onsubmit=e=>{
   if(old&&f.when.value===local(old.ts))ts=old.ts; // non perdere i secondi
   const p=f.percent.value===''?null:inRange(f.percent.value,1,100,NaN);
   if(Number.isNaN(p)||(!f.percent.validity.valid))return alert('La percentuale va da 1 a 100, senza decimali.');
-  const v={ts,percent:p,note:f.note.value.trim(),ctx};
+  const v={ts,percent:p,note:f.note.value.trim(),ctx,kind};
   if(old)Object.assign(old,v);else data.smokes.push({id:uid(),...v});
   const k=dayOf(ts);if(data.days[k]==='zero')delete data.days[k];
   $('smokeDlg').close();save();
@@ -420,6 +444,8 @@ function fillPreset(on){
   const last=on&&data.buys.filter(b=>b.type===type&&(b.name===p.name||b.name===p.old)&&qty(b)===p.qty).sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);
   const price=on?(last?last.price:p.price):null;
   f.name.value=on?p.name:'';f.qty.value=on?p.qty:'';f.price.value=price===null?'':price.toFixed(2);drawPresets();
+  // Pacchetti: ripropone l'ultimo comprato, altrimenti 20 sigarette.
+  if(type==='packs'){const l=data.buys.filter(b=>b.type==='packs').sort((x,y)=>x.date.localeCompare(y.date)||(x.at||0)-(y.at||0)).at(-1);f.name.value=l?.name||'';f.qty.value=l?.units||20;f.price.value=l?l.price.toFixed(2):''}
 }
 $('presets').onclick=e=>{const b=e.target.closest('button');if(b)fillPreset(b.dataset.preset==='1')};
 $('buyForm').elements.type.onchange=()=>{qtyLabel();fillPreset(true)};
@@ -456,7 +482,7 @@ function download(name,text,type){const a=document.createElement('a'),u=URL.crea
 $('exportJson').onclick=()=>{data.settings.lastBackup=Date.now();download('smoke-tracker-backup-'+keyOf(new Date())+'.json',JSON.stringify(data,null,2),'application/json');save()};
 $('exportCsv').onclick=()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  download('smoke-tracker-'+keyOf(new Date())+'.csv','\ufeff'+[['giorno','data','ora','momento','percentuale_fumata','nota'],...data.smokes.map(x=>[dayOf(x.ts),keyOf(new Date(x.ts)),time(x.ts),x.ctx,x.percent??'',x.note])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+  download('smoke-tracker-'+keyOf(new Date())+'.csv','\ufeff'+[['giorno','data','ora','tipo','momento','percentuale_fumata','nota'],...data.smokes.map(x=>[dayOf(x.ts),keyOf(new Date(x.ts)),time(x.ts),KINDS[x.kind],x.ctx,x.percent??'',x.note])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 };
 let incoming=null;
 $('importBtn').onclick=()=>$('importFile').click();
@@ -485,7 +511,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
 // Scorciatoia dell'icona: registra subito e pulisce l'indirizzo, così un ricaricamento non raddoppia.
-if(new URLSearchParams(location.search).has('registra')){history.replaceState(null,'',location.pathname);logNow()}
+{const q=new URLSearchParams(location.search).get('registra');if(q!==null){history.replaceState(null,'',location.pathname);logNow({offerta:'gift',pacchetto:'pack'}[q]||'roll')}}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
