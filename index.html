@@ -43,8 +43,9 @@ main{max-width:680px;margin:auto;padding-bottom:calc(84px + env(safe-area-inset-
 .lane span:first-of-type{transform:none}.lane span:last-of-type{transform:translateX(-100%)}
 .log{display:block;width:100%;min-height:60px;border:0;border-radius:6px;background:#fff;color:#17338f;font-weight:700;font-size:19px}
 .log:active{background:#dfe6ff}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.quick button{min-height:48px;border:1px solid #ffffffb0;border-radius:6px;background:transparent;color:#fff;font-weight:600}
+.late{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.late .btn{padding:8px 4px;min-height:56px}
+.quick{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px;margin-top:10px}
+.quick button{padding:4px;min-height:48px;border:1px solid #ffffffb0;border-radius:6px;background:transparent;color:#fff;font-weight:600}
 .quick button:active{background:#ffffff2e}
 .facts{padding-top:6px}
 section>.block{padding:22px 20px 0}
@@ -99,6 +100,7 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
 #toast{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:656px;margin:auto;background:#15202e;color:#fff;border:1px solid #46546a;border-radius:8px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:4px;z-index:3;font-size:15px}
 #toast span{flex:1}#toast button{min-height:44px;background:none;border:0;color:#ffd27d;font-weight:700;padding:0 10px}
 @media(max-width:340px){.big{font-size:88px}.since .display{font-size:32px}}
+.gap{margin:20px 20px 0;padding:14px 16px 16px;border-left:4px solid var(--ochre);background:var(--raised)}
 </style>
 </head>
 <body>
@@ -109,10 +111,11 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
     <div class="head"><div><div class="big" id="count">0</div><p id="countLabel"></p></div><div class="since" id="sinceBox"><div class="display" id="since"></div><p>dall’ultima</p></div></div>
     <div class="lane" id="lane" role="img"></div>
     <button class="log" id="log"></button>
-    <div class="quick" id="quick"><button data-log="pack">Dal pacchetto</button><button data-log="gift">Offerta</button></div>
+    <div class="quick" id="quick"><button data-log="pack">Dal pacchetto</button><button data-log="gift">Offerta</button><button id="late">Poco fa</button></div>
   </div>
   <div class="warn" id="backupHint" hidden></div>
   <div class="pad facts"><ul class="led" id="facts" style="border-top:0;margin-top:0"></ul></div>
+  <div class="gap" id="gapBox" hidden></div>
   <div class="block"><h2>Registrazioni</h2><div class="rows" id="dayList"></div><div class="btns" id="dayMarks"></div></div>
 </section>
 <section id="statistiche" hidden>
@@ -136,8 +139,12 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
     </form></div>
   <div class="block"><h2>Backup</h2><p class="soft" id="backupInfo"></p>
     <div class="btns"><button class="btn main" id="exportJson">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><button class="btn" id="exportCsv">Esporta CSV</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div>
-  <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono. Se cancelli i dati di Chrome li perdi: il backup è l’unica copia.</p>
-    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.4.0</p></div>
+  <div class="block"><h2>Backup su Google Drive</h2><p class="soft" id="driveInfo"></p>
+    <div id="driveOff"><div class="btns"><button class="btn main" id="driveCopy">Copia script</button><button class="btn" id="driveShare">Condividi script</button></div>
+      <form id="driveForm" novalidate><label>Indirizzo dell’app web<small>Lo ottieni da Google dopo aver distribuito lo script.</small><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><div class="btns"><button class="btn">Collega Drive</button></div></form></div>
+    <div id="driveOn"><div class="btns"><button class="btn main" id="driveNow">Salva adesso</button><button class="btn" id="driveStop">Scollega</button></div></div></div>
+  <div class="block"><h2>Privacy</h2><p class="soft">I dati restano nel browser di questo telefono e, se lo colleghi, nel tuo Google Drive. Se cancelli i dati di Chrome, restano solo i backup.</p>
+    <div class="btns"><button class="btn bad" id="wipe">Cancella tutti i dati</button></div><p class="soft" style="margin-top:18px">Smoke Tracker 0.6.0</p></div>
 </section>
 </main>
 <nav aria-label="Sezioni"><div><button data-page="oggi">Oggi</button><button data-page="statistiche">Statistiche</button><button data-page="scorte">Scorte</button><button data-page="dati">Dati</button></div></nav>
@@ -149,6 +156,9 @@ nav button[aria-current=page]{border-color:var(--bar);color:var(--ink);font-weig
   <label>Percentuale fumata<small>Lascia vuoto se non vuoi indicarla.</small><input name="percent" type="number" inputmode="numeric" min="1" max="100"></label>
   <label>Nota<input name="note" maxlength="200" autocomplete="off"></label>
   <div class="btns"><button class="btn main">Salva</button><button class="btn" type="button" data-close>Chiudi</button><button class="btn bad" type="button" id="delSmoke">Elimina</button></div></form></dialog>
+<dialog id="lateDlg"><h2>Quanto tempo fa?</h2><p class="soft">Registra una rollata fumata prima. Va bene anche un’ora approssimativa.</p>
+  <div class="chips"><button type="button" id="latePhone" aria-pressed="false">Ero al telefono</button></div>
+  <div class="late" id="lateMin"></div><div class="btns"><button class="btn" type="button" data-close>Chiudi</button></div></dialog>
 <dialog id="buyDlg"><form id="buyForm" novalidate><h2>Aggiungi acquisto</h2>
   <label>Cosa<select name="type"><option value="tobacco">Tabacco</option><option value="papers">Cartine</option><option value="filters">Filtri</option><option value="packs">Pacchetto di sigarette</option></select></label>
   <div class="chips" id="presets" role="group" aria-label="Prodotto"></div>
@@ -192,10 +202,11 @@ function normalize(raw){
   const s=raw.settings||{},days={};
   for(const [k,v] of Object.entries(raw.days||{}))if(isDate(k)&&(v==='zero'||v==='skip'))days[k]=v;
   return {
-    smokes:list(raw.smokes).filter(x=>Number.isFinite(x.ts)&&x.ts>0).map(x=>({id:id(x.id),ts:x.ts,percent:inRange(x.percent,1,100,null),note:String(x.note||'').slice(0,200),ctx:CONTEXTS.includes(x.ctx)?x.ctx:'',kind:Object.hasOwn(KINDS,x.kind)?x.kind:'roll'})).sort((a,b)=>a.ts-b.ts),
+    smokes:list(raw.smokes).filter(x=>Number.isFinite(x.ts)&&x.ts>0).map(x=>({id:id(x.id),ts:x.ts,percent:inRange(x.percent,1,100,null),note:String(x.note||'').slice(0,200),ctx:CONTEXTS.includes(x.ctx)?x.ctx:'',kind:Object.hasOwn(KINDS,x.kind)?x.kind:'roll',...(x.src==='gap'?{src:'gap'}:{})})).sort((a,b)=>a.ts-b.ts),
     buys:list(raw.buys).filter(x=>TYPES[x.type]&&isDate(x.date)).map(x=>({id:id(x.id),type:x.type,date:x.date,at:Number.isFinite(x.at)?x.at:null,price:inRange(x.price,0,1e6,0),name:String(x.name||'').slice(0,80),grams:inRange(x.grams,0,1e6,0),units:inRange(x.units,0,1e6,0)})),
     counts:list(raw.counts).filter(x=>TYPES[x.type]&&Number.isFinite(x.ts)&&inRange(x.qty,0,1e6,-1)>=0).map(x=>({id:id(x.id),type:x.type,ts:x.ts,qty:Number(x.qty)})),
     days,
+    okGaps:[...new Set((Array.isArray(raw.okGaps)?raw.okGaps:[]).filter(x=>/^[\w-]{1,40}~[\w-]{1,40}$/.test(x)))],
     settings:{openingGrams:inRange(s.openingGrams,0,1e6,0),defaultPercent:inRange(s.defaultPercent,1,100,100),gramsPerCig:inRange(s.gramsPerCig,.05,3,DEFAULTS.gramsPerCig),dayStart:Math.floor(inRange(s.dayStart,0,12,5)),limit:inRange(s.limit,1,200,null),lastBackup:Number.isFinite(s.lastBackup)?s.lastBackup:null}
   };
 }
@@ -262,6 +273,28 @@ function windowStats(from,to,g=byDay()){
 // Ultimi 30 giorni conclusi: quanti giorni validi e quali sigarette.
 function recent(){const t=today(),g=byDay(),w=windowStats(shift(t,-30),t,g);return{days:w.full.length,list:w.full.flatMap(k=>g[k]||[])}}
 
+// Pause insolite: possibile dimenticanza, da confermare a mano. Non cambiano mai le statistiche da sole.
+// Una pausa è insolita se dura almeno il doppio del solito, più del 95% delle pause degli altri giorni,
+// e se in quella fascia oraria quasi sempre (9 giorni su 10) c'è almeno una sigaretta.
+const gapKey=(a,b)=>a.id+'~'+b.id;
+function oddGap(day,g=byDay()){
+  const l=g[day]||[],out={open:null,ok:0};
+  if(l.length<2||data.days[day]==='skip')return out;
+  const ref=windowStats(shift(day,-30),shift(day,30),g).full.filter(k=>k!==day).map(k=>g[k]||[]);
+  if(ref.length<7)return out;
+  const all=ref.flatMap(gapsOf).sort((a,b)=>a-b);if(all.length<20)return out;
+  const min=Math.max(2*median(all),all[Math.floor(.95*all.length)]);
+  const mins=ref.map(d=>d.map(x=>minuteOf(x.ts)));
+  for(let i=1;i<l.length;i++){
+    const a=l[i-1],b=l[i],len=(b.ts-a.ts)/MIN;if(len<min)continue;
+    const from=minuteOf(a.ts),to=minuteOf(b.ts),n=mins.map(d=>d.filter(m=>m>from&&m<to).length);
+    if(n.filter(x=>!x).length/n.length>.1)continue;
+    if(data.okGaps.includes(gapKey(a,b)))out.ok++;
+    else if(!out.open||len>out.open.len)out.open={a,b,len,usual:mean(n)};
+  }
+  return out;
+}
+
 /* ---------- Testi ---------- */
 const num=(n,d=1)=>Number(n).toLocaleString('it-IT',{maximumFractionDigits:d});
 const eur=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
@@ -300,6 +333,10 @@ function renderDay(){
   $('facts').innerHTML=f.join('');
   $('dayList').innerHTML=[...l].reverse().map(x=>`<button class="row" data-edit="${x.id}"><span class="display">${time(x.ts)}</span><span class="mid">${esc([x.kind==='roll'?'':KINDS[x.kind],x.ctx,x.percent?x.percent+'% fumata':'',x.note].filter(Boolean).join(', '))}</span><span class="edit">Modifica</span></button>`).join('')
     ||`<p class="soft">${data.days[view]==='zero'?'Giorno segnato senza sigarette: conta come zero nelle medie.':isT?'Ancora niente oggi. Tocca il pulsante giusto quando ne accendi una.':'Nessun dato: questo giorno non entra nelle medie.'}</p>`;
+  const odd=oddGap(view,g).open,older=isT?[1,2,3].map(n=>shift(t,-n)).find(k=>oddGap(k,g).open):null;
+  $('gapBox').hidden=!odd&&!older;
+  $('gapBox').innerHTML=odd?`<p><b>Hai dimenticato una sigaretta?</b><br>Tra le ${time(odd.a.ts)} e le ${time(odd.b.ts)} non c’è nulla. Negli altri giorni, in questa fascia, ne registri in media ${num(odd.usual)}.</p><div class="btns"><button class="btn" data-gapadd="${Math.round((odd.a.ts+odd.b.ts)/2)}">Sì, aggiungila</button><button class="btn" data-gapok="${gapKey(odd.a,odd.b)}">No, non ho fumato</button></div>`
+    :older?`<p>C’è una pausa insolita da controllare.</p><div class="btns"><button class="btn" data-goday="${older}">Apri ${dmy(older,{weekday:'long',day:'numeric',month:'long'})}</button></div>`:'';
   const m=data.days[view];
   $('dayMarks').innerHTML=(!isT&&!l.length?`<button class="btn" data-mark="zero">${m==='zero'?'Togli “non ho fumato”':'Non ho fumato'}</button>`:'')+(l.length?`<button class="btn" data-mark="skip">${m==='skip'?'Rimetti nelle medie':'Giorno incompleto: escludi dalle medie'}</button>`:'');
   const lb=data.settings.lastBackup,old=data.smokes.length>=30&&(!lb||Date.now()-lb>14*DAY);
@@ -342,6 +379,8 @@ function renderStats(){
   if(rl.length)h+=row('Tabacco usato',num(used)+' g',used-eff>.05?`Stima. ${num(used-eff)} g non fumati`:'Stima');
   if(c.total!==null)h+=row('Costo',eur(c.total),costNote(c));
   h+='</ul>';
+  const odds=w.days.map(k=>oddGap(k,g)),nOpen=odds.filter(o=>o.open).length,nOk=sum(odds.map(o=>o.ok)),nHit=w.all.filter(x=>x.src==='gap').length;
+  if(nOpen||nOk||nHit)h+=`<ul class="led" style="border-top:0;margin-top:0">${row('Giorni con pause da controllare',nOpen,`Possibili dimenticanze, non contate. Finora: ${nHit} dimenticate, ${nOk} pause vere`)}</ul>`;
   if(w.missing)h+=`<p class="soft" style="margin-top:10px">${w.missing===1?'Un giorno senza dati è escluso':w.missing+' giorni senza dati sono esclusi'} dalle medie. Se non hai fumato, aprilo dalla sezione Oggi e segnalo.</p>`;
   // Andamento: giorni, poi settimane, poi mesi
   let items,unit;const val=k=>g[k]?g[k].length:data.days[k]==='zero'?0:k===t?0:null;
@@ -385,6 +424,7 @@ function renderStock(){
 function renderData(){
   const f=$('setForm'),s=data.settings;
   for(const k of ['gramsPerCig','defaultPercent','dayStart','limit','openingGrams'])f.elements[k].value=s[k]??'';
+  renderDrive();
   $('backupInfo').textContent=`${data.smokes.length} ${cig(data.smokes.length)} in archivio. `+(s.lastBackup?'Ultimo backup: '+new Date(s.lastBackup).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'.':'Nessun backup esportato.');
 }
 function render(){
@@ -392,6 +432,75 @@ function render(){
   for(const b of document.querySelectorAll('nav button'))b.dataset.page===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   ({oggi:renderDay,statistiche:renderStats,scorte:renderStock,dati:renderData})[page]();
 }
+
+/* ---------- Backup su Google Drive ---------- */
+// L'indirizzo e la chiave stanno in una voce separata: non finiscono nei backup né nel repository.
+const DKEY='smoke-tracker-drive';
+let drive={};try{drive=JSON.parse(localStorage.getItem(DKEY))||{}}catch(_){}
+const saveDrive=()=>{try{localStorage.setItem(DKEY,JSON.stringify(drive))}catch(_){}};
+const DRIVE_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+function driveScript(){
+  if(!drive.key){drive.key=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');saveDrive()}
+  return`// Smoke Tracker: riceve il backup dal telefono e lo salva nella cartella "Smoke Tracker" del tuo Drive.
+// Contiene una chiave segreta: non condividere questo testo.
+const CHIAVE = '${drive.key}';
+const CARTELLA = 'Smoke Tracker';
+
+function prima(it) {
+  while (it.hasNext()) { const x = it.next(); if (!x.isTrashed()) return x; }
+  return null;
+}
+
+function doPost(e) {
+  let r;
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.chiave !== CHIAVE) throw new Error('chiave errata');
+    if (!/^\\d{4}-\\d\\d-\\d\\d$/.test(d.giorno) || !d.dati || !Array.isArray(d.dati.smokes)) throw new Error('dati non validi');
+    const nome = 'smoke-tracker-' + d.giorno + '.json';
+    const testo = JSON.stringify(d.dati, null, 2);
+    const cartella = prima(DriveApp.getFoldersByName(CARTELLA)) || DriveApp.createFolder(CARTELLA);
+    const file = prima(cartella.getFilesByName(nome));
+    if (file) file.setContent(testo); else cartella.createFile(nome, testo, 'application/json');
+    r = { ok: true, nome: nome };
+  } catch (err) {
+    r = { ok: false, errore: String(err.message) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+}
+`}
+let sending=false;
+// Una volta per giornata, alla prima apertura con internet. Se fallisce riprova, al massimo ogni 10 minuti.
+async function driveBackup(manual){
+  if(!drive.url||sending||!data.smokes.length)return;
+  if(!manual&&(drive.day===today()||Date.now()-(drive.tried||0)<10*MIN||navigator.onLine===false))return;
+  sending=true;drive.tried=Date.now();saveDrive();
+  try{
+    // Testo semplice: Apps Script non accetta la richiesta preliminare che il browser farebbe per il JSON.
+    const res=await fetch(drive.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',body:JSON.stringify({chiave:drive.key,giorno:today(),dati:data})});
+    const v=await res.json();if(!v.ok)throw new Error(v.errore||'risposta non valida');
+    drive.day=today();drive.last=Date.now();drive.error='';saveDrive();
+    data.settings.lastBackup=Date.now();save();
+    if(manual)toast('Backup salvato su Drive');
+  }catch(e){
+    drive.error=e.message==='chiave errata'?'la chiave non corrisponde: copia di nuovo lo script e aggiorna la distribuzione':'Drive non ha risposto come previsto: controlla internet, l’indirizzo e che l’accesso sia “Chiunque”';saveDrive();
+    if(manual)toast('Backup non riuscito');
+    if(page==='dati')renderDrive();
+  }finally{sending=false}
+}
+function renderDrive(){
+  const on=!!drive.url;
+  $('driveOn').hidden=!on;$('driveOff').hidden=on;
+  $('driveInfo').textContent=!on?'Non attivo. Una volta collegato, salva una copia al giorno nella cartella “Smoke Tracker” del tuo Drive.':(drive.last?'Attivo. Ultima copia: '+new Date(drive.last).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.':'Collegato, nessuna copia ancora salvata.')+(drive.error?' Ultimo tentativo non riuscito: '+drive.error+'.':'');
+}
+$('driveCopy').onclick=async()=>{try{await navigator.clipboard.writeText(driveScript());toast('Script copiato')}catch(_){toast('Copia non riuscita: usa “Condividi script”')}};
+$('driveShare').onclick=()=>{const t=driveScript();navigator.share?navigator.share({title:'Script Smoke Tracker',text:t}).catch(()=>{}):download('smoke-tracker-script.txt',t,'text/plain')};
+$('driveForm').onsubmit=e=>{e.preventDefault();const u=e.target.elements.url.value.trim();
+  if(!DRIVE_URL.test(u))return alert('L’indirizzo deve iniziare con https://script.google.com/ e finire con /exec.');
+  if(!drive.key)return alert('Prima copia o condividi lo script: contiene la chiave di questo telefono.');
+  drive.url=u;drive.day='';drive.error='';saveDrive();renderDrive();data.smokes.length?driveBackup(true):toast('Collegato: la prima copia parte dopo la prima sigaretta')};
+$('driveNow').onclick=()=>driveBackup(true);
+$('driveStop').onclick=()=>{if(confirm('Scollegare Drive? Le copie già salvate restano dove sono.')){const key=drive.key;drive={key};saveDrive();renderDrive()}};
 
 /* ---------- Azioni ---------- */
 let toastTimer;
@@ -401,8 +510,8 @@ function toast(text,...acts){
   el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,acts.length?8000:4500);
 }
 const removeSmoke=id=>{data.smokes=data.smokes.filter(x=>x.id!==id);save()};
-function logNow(kind='roll'){
-  const x={id:uid(),ts:Date.now(),percent:null,note:'',ctx:'',kind},k=dayOf(x.ts),had=data.days[k];
+function logNow(kind='roll',ago=0,ctx=''){
+  const x={id:uid(),ts:Date.now()-ago*MIN,percent:null,note:'',ctx,kind},k=dayOf(x.ts),had=data.days[k];
   if(had==='zero')delete data.days[k];
   data.smokes.push(x);save();navigator.vibrate?.(25);navigator.storage?.persist?.().catch(()=>{});
   toast((kind==='roll'?'Registrata':KINDS[kind]+', registrata')+' alle '+time(x.ts),['Annulla',()=>removeSmoke(x.id)],['Dettagli',()=>openSmoke(x.id)]);
@@ -411,14 +520,21 @@ let editing=null,ctx='',kind='roll';
 function drawKind(){$('kind').innerHTML=Object.entries(KINDS).map(([k,l])=>`<button type="button" data-kind="${k}" aria-pressed="${k===kind}">${l}</button>`).join('')}
 $('kind').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.kind;drawKind()}};
 function drawCtx(){$('ctx').innerHTML=CONTEXTS.map(c=>`<button type="button" data-ctx="${c}" aria-pressed="${c===ctx}">${c}</button>`).join('')}
-function openSmoke(id){
+let fromGap=false; // aggiunta partendo da un avviso: serve a misurare quanto gli avvisi ci prendono
+function openSmoke(id,at){
+  fromGap=!!at;
   const x=data.smokes.find(y=>y.id===id),f=$('smokeForm').elements;editing=x?id:null;ctx=x?.ctx||'';kind=x?.kind||'roll';drawKind();
   $('smokeTitle').textContent=x?'Sigaretta delle '+time(x.ts):'Aggiungi sigaretta';
-  f.when.value=x?local(x.ts):view+'T12:00';f.when.max=local(Date.now());f.percent.value=x?.percent??'';f.note.value=x?.note||'';
+  f.when.value=x?local(x.ts):at?local(at):view+'T12:00';f.when.max=local(Date.now());f.percent.value=x?.percent??'';f.note.value=x?.note||'';
   $('delSmoke').hidden=!x;drawCtx();$('smokeDlg').showModal();
 }
 $('log').onclick=()=>{if(view!==today())return openSmoke(null);const b=$('log');b.disabled=true;setTimeout(()=>b.disabled=false,700);logNow()};
-$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const all=[...$('quick').children];all.forEach(x=>x.disabled=true);setTimeout(()=>all.forEach(x=>x.disabled=false),700);logNow(b.dataset.log)};
+$('lateMin').innerHTML=[5,10,15,20,30,45,60,90].map(m=>`<button type="button" class="btn" data-ago="${m}">${m<60?m+' min':m===60?'1 ora':'1 ora e ½'}</button>`).join('');
+let onPhone=false;
+const drawPhone=()=>$('latePhone').setAttribute('aria-pressed',onPhone);
+$('latePhone').onclick=()=>{onPhone=!onPhone;drawPhone()};
+$('lateMin').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('lateDlg').close();logNow('roll',Number(b.dataset.ago),onPhone?'Telefono':'')};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='late'){onPhone=false;drawPhone();return $('lateDlg').showModal()}const all=[...$('quick').children];all.forEach(x=>x.disabled=true);setTimeout(()=>all.forEach(x=>x.disabled=false),700);logNow(b.dataset.log)};
 $('prev').onclick=()=>{view=shift(view,-1);render()};
 $('next').onclick=()=>{if(view<today())view=shift(view,1);render()};
 $('ctx').onclick=e=>{const b=e.target.closest('button');if(b){ctx=ctx===b.dataset.ctx?'':b.dataset.ctx;drawCtx()}};
@@ -430,7 +546,7 @@ $('smokeForm').onsubmit=e=>{
   const p=f.percent.value===''?null:inRange(f.percent.value,1,100,NaN);
   if(Number.isNaN(p)||(!f.percent.validity.valid))return alert('La percentuale va da 1 a 100, senza decimali.');
   const v={ts,percent:p,note:f.note.value.trim(),ctx,kind};
-  if(old)Object.assign(old,v);else data.smokes.push({id:uid(),...v});
+  if(old)Object.assign(old,v);else data.smokes.push({id:uid(),...v,...(fromGap?{src:'gap'}:{})});
   const k=dayOf(ts);if(data.days[k]==='zero')delete data.days[k];
   $('smokeDlg').close();save();
 };
@@ -491,13 +607,16 @@ $('importFile').onchange=async e=>{
   try{const v=JSON.parse(await f.text());if(!Array.isArray(v.smokes)||!Array.isArray(v.buys))throw 0;incoming=normalize(v)}catch(_){return alert('Questo file non è un backup di Smoke Tracker.')}
   $('importText').textContent=`Il file contiene ${incoming.smokes.length} ${cig(incoming.smokes.length)} e ${incoming.buys.length} acquisti. Ora ne hai ${data.smokes.length} e ${data.buys.length}.`;$('importDlg').showModal();
 };
-$('doMerge').onclick=()=>{for(const k of ['smokes','buys','counts']){const ids=new Set(data[k].map(x=>x.id));data[k].push(...incoming[k].filter(x=>!ids.has(x.id)))}data.days={...incoming.days,...data.days};$('importDlg').close();save();toast('Backup unito ai dati attuali')};
+$('doMerge').onclick=()=>{for(const k of ['smokes','buys','counts']){const ids=new Set(data[k].map(x=>x.id));data[k].push(...incoming[k].filter(x=>!ids.has(x.id)))}data.days={...incoming.days,...data.days};data.okGaps=[...new Set([...data.okGaps,...incoming.okGaps])];$('importDlg').close();save();toast('Backup unito ai dati attuali')};
 $('doReplace').onclick=()=>{data=incoming;$('importDlg').close();save();toast('Backup ripristinato')};
 $('wipe').onclick=()=>{if(confirm('Cancellare tutte le registrazioni, gli acquisti e le impostazioni da questo telefono? Non si può annullare.')){data=normalize(null);view=today();save();toast('Dati cancellati')}};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('close' in d)b.closest('dialog').close();
   else if(d.edit)openSmoke(d.edit);
+  else if(d.gapadd)openSmoke(null,Number(d.gapadd));
+  else if(d.gapok){data.okGaps.push(d.gapok);save();toast('Pausa confermata',['Annulla',()=>{data.okGaps=data.okGaps.filter(x=>x!==d.gapok);save()}])}
+  else if(d.goday){view=d.goday;render();scrollTo(0,0)}
   else if(d.page){page=d.page;if(page==='oggi')view=today();render();scrollTo(0,0)}
   else if(d.period){period=Number(d.period);render()}
   else if(d.mark){data.days[view]===d.mark?delete data.days[view]:data.days[view]=d.mark;save()}
@@ -505,14 +624,18 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- Avvio ---------- */
-function tick(){const t=today();if(t!==lastToday){if(view===lastToday)view=t;lastToday=t}if(page==='oggi')render()}
+function tick(){const t=today();if(t!==lastToday){if(view===lastToday)view=t;lastToday=t}if(page==='oggi')render();driveBackup()}
 setInterval(tick,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+window.addEventListener('online',()=>driveBackup());
 window.addEventListener('storage',e=>{if(e.key===KEY){data=load();render()}});
 render();
 // Scorciatoia dell'icona: registra subito e pulisce l'indirizzo, così un ricaricamento non raddoppia.
-{const q=new URLSearchParams(location.search).get('registra');if(q!==null){history.replaceState(null,'',location.pathname);logNow({offerta:'gift',pacchetto:'pack'}[q]||'roll')}}
+{const q=new URLSearchParams(location.search).get('registra');if(q!==null){history.replaceState(null,'',location.pathname);const k={offerta:'gift',pacchetto:'pack'}[q]||'roll',l=data.smokes.at(-1);
+  // Un adesivo NFC può essere letto due volte: entro un minuto chiede conferma.
+  if(l&&Math.abs(Date.now()-l.ts)<MIN)toast('Già registrata un attimo fa',['Registra comunque',()=>logNow(k)]);else logNow(k)}}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+driveBackup();
 </script>
 </body>
 </html>
