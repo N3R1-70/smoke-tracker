@@ -1,4 +1,4 @@
-# Smoke Tracker 0.6
+# Smoke Tracker 0.7
 
 Diario personale delle sigarette rollate. È una pagina web installabile (PWA): nessun account, nessun server, dati solo nel browser del telefono e, se collegato, nel proprio Google Drive.
 

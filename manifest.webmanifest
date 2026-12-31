@@ -6,33 +6,27 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2148c8",
-  "theme_color": "#2148c8",
+  "background_color": "#141719",
+  "theme_color": "#141719",
   "lang": "it",
   "icons": [
     {
-      "src": "./rollata-192.png",
+      "src": "./smoke-tracker-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./rollata-512.png",
+      "src": "./smoke-tracker-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./rollata-512.png",
+      "src": "./smoke-tracker-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "./rollata.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "shortcuts": [
@@ -42,7 +36,7 @@
       "url": "./?registra=1",
       "icons": [
         {
-          "src": "./rollata-192.png",
+          "src": "./smoke-tracker-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -54,7 +48,7 @@
       "url": "./?registra=offerta",
       "icons": [
         {
-          "src": "./rollata-192.png",
+          "src": "./smoke-tracker-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -66,7 +60,7 @@
       "url": "./?registra=pacchetto",
       "icons": [
         {
-          "src": "./rollata-192.png",
+          "src": "./smoke-tracker-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
