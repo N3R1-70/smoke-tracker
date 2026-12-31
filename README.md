@@ -1,4 +1,4 @@
-# Smoke Tracker 0.7
+# Smoke Tracker 0.8
 
 Diario personale delle sigarette rollate. È una pagina web installabile (PWA): nessun account, nessun server, dati solo nel browser del telefono e, se collegato, nel proprio Google Drive.
 
@@ -6,6 +6,7 @@ Diario personale delle sigarette rollate. È una pagina web installabile (PWA): 
 - Registra una sigaretta con un tocco, anche tenendo premuta l'icona dell'app e scegliendo "Registra sigaretta".
 - Permette di annullare, correggere l'orario, eliminare e aggiungere sigarette dimenticate.
 - Per ogni sigaretta puoi indicare momento (caffè, guida, stress...), percentuale fumata e nota.
+- Indicatore ad arco: sigarette del giorno rispetto alla media degli ultimi 30 giorni conclusi (almeno 3), con spazio per lo sforamento fino al 150%.
 - "Poco fa" registra in due tocchi una rollata fumata prima, per esempio durante una telefonata.
 - Un adesivo NFC con l'indirizzo `?registra=1` registra all'apertura; una seconda lettura entro un minuto chiede conferma.
 - Segnala le pause insolite, che possono nascondere una dimenticanza, e chiede conferma.
